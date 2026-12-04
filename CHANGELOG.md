@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格。
 
+## [1.1.0] — 2026-12-05
+
+### 变更
+
+- 项目更名为 **dsh-bento**（便当盒）：包名、仓库地址、面板 id、模块 id、侧边栏标题与图标数据属性全部随之调整。
+- `localStorage` 前缀由 `dsh-dashboard:` 改为 `dsh-bento:`；旧键仍会作为兜底读入，番茄钟轮数与便签内容不会丢失。
+
+### 迁移
+
+- 从旧版升级：先移除旧插件（`dsh plugin --profile <profile> remove dsh-dashboard-board`），再安装 `dsh-bento`，然后重启宿主。
+- 面板 id 由 `dsh-dashboard` 变为 `dsh-bento`，若此前把面板固定在侧边栏，需要重新固定一次。
+
 ## [1.0.0] — 2026-12-04
 
 ### 新增

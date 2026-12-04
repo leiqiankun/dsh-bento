@@ -1,12 +1,12 @@
-# dsh-dashboard-board
+# dsh-bento
 
 [![license](https://img.shields.io/badge/license-MIT-4c6ef5.svg)](#许可)
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1-4c6ef5.svg)](#兼容性)
 [![platform](https://img.shields.io/badge/platform-web-4c6ef5.svg)](#)
 
-DeepSeek Harness（DSH）Web GUI 的「看板」面板：把 DSH 当前的运行状态、用量数据和专注工具放进同一个页面 —— 一眼看到今天花了多少、用的是哪个模型，然后开一个番茄钟干活。
+DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运行状态、用量数据和专注工具放进同一个页面 —— 一眼看到今天花了多少、用的是哪个模型，然后开一个番茄钟干活。
 
-![看板](docs/preview.png)
+![便当盒](docs/preview.png)
 
 ## 功能
 
@@ -45,7 +45,7 @@ DeepSeek Harness（DSH）Web GUI 的「看板」面板：把 DSH 当前的运行
 ### 1. 本地目录（开发或自用）
 
 ```sh
-dsh plugin --profile <profile> add /path/to/dsh-dashboard-board
+dsh plugin --profile <profile> add /path/to/dsh-bento
 ```
 
 或在 GUI 的 **设置 → 插件 → 添加插件** 里选择这个目录。
@@ -53,23 +53,23 @@ dsh plugin --profile <profile> add /path/to/dsh-dashboard-board
 ### 2. 从 GitHub
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/leiqiankun/dsh-dashboard-board
+dsh plugin --profile <profile> add github:leiqiankun/dsh-bento
 ```
 
 ### 3. 从 npm（发布后）
 
 ```sh
-dsh plugin --profile <profile> add dsh-dashboard-board
+dsh plugin --profile <profile> add dsh-bento
 ```
 
-安装后重启 `dsh web`（或以桌面客户端重新载入页面），左侧栏「任务看板」下方会出现 **看板**。
+安装后需要重启宿主：命令行版重新起一次 `dsh web`，桌面端把整个应用退出再打开（只刷新页面不够，插件包是在启动时解析的）。重启后左侧栏「任务看板」下方会出现 **便当盒**。
 
 ## 数据与隐私
 
 插件只做两件事：
 
 1. 对同源接口发只读请求：`/api/dsh-usage/overview`、`/api/skin-center/v2/active`。
-2. 在浏览器 `localStorage` 里保存三项本地偏好：番茄钟状态、便签内容。
+2. 在浏览器 `localStorage` 里保存两项本地偏好：`dsh-bento:pomodoro`、`dsh-bento:note`（旧版 `dsh-dashboard:*` 里的数据会在首次加载时自动读入）。
 
 没有遥测、没有外部网络请求、不读凭据、不落盘到 DSH Home。
 
@@ -87,9 +87,9 @@ dsh plugin --profile <profile> add dsh-dashboard-board
 ```
 .
 ├── package.json           # 包清单与 dsh 声明（bundle patch + client）
-├── cordis.patch.yml       # 插入一行 dsh-dashboard 把包挂上
+├── cordis.patch.yml       # 插入一行 dsh-bento 把包挂上
 ├── index.js               # 宿主半区（空实现）
-├── client.js              # 浏览器半区：侧边栏行 + 看板页面
+├── client.js              # 浏览器半区：侧边栏行 + 面板页面
 ├── locale/{zh,en}.json    # 插件列表里的标题与描述
 ├── icon.svg               # 插件图标
 └── docs/

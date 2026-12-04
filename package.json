@@ -1,12 +1,13 @@
 {
-  "name": "dsh-dashboard-board",
-  "version": "1.0.0",
-  "description": "DSH Web GUI dashboard panel: live usage and status cards, a pomodoro timer and a scratch note. · DSH 看板：运行状态、用量概览、番茄钟与便签",
+  "name": "dsh-bento",
+  "version": "1.1.0",
+  "description": "DSH Web GUI dashboard panel: live usage and status cards, a pomodoro timer and a scratch note. · DSH 便当盒：运行状态、用量概览、番茄钟与便签，一屏看完",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "dashboard",
+    "bento",
     "pomodoro",
     "productivity",
     "web-ui"
@@ -14,13 +15,13 @@
   "type": "module",
   "icon": "icon.svg",
   "license": "MIT",
-  "homepage": "https://github.com/leiqiankun/dsh-dashboard-board#readme",
+  "homepage": "https://github.com/leiqiankun/dsh-bento#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leiqiankun/dsh-dashboard-board.git"
+    "url": "git+https://github.com/leiqiankun/dsh-bento.git"
   },
   "bugs": {
-    "url": "https://github.com/leiqiankun/dsh-dashboard-board/issues"
+    "url": "https://github.com/leiqiankun/dsh-bento/issues"
   },
   "exports": {
     ".": "./index.js",

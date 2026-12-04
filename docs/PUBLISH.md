@@ -1,13 +1,13 @@
 # 发布到 GitHub
 
-本仓库本地部分已经就绪：git 已初始化、已提交、`origin` 已指向 `https://github.com/leiqiankun/dsh-dashboard-board.git`。剩下的只有两步。
+本仓库本地部分已经就绪：git 已初始化、已提交、`origin` 已指向 `https://github.com/leiqiankun/dsh-bento.git`。剩下的只有两步。
 
 ## 1. 建一个空仓库
 
-打开 <https://github.com/new?name=dsh-dashboard-board> ：
+打开 <https://github.com/new?name=dsh-bento> ：
 
 - Owner 选 `leiqiankun`
-- Repository name 填 `dsh-dashboard-board`
+- Repository name 填 `dsh-bento`
 - **不要**勾选 Add a README / .gitignore / license（本地已有，勾了会冲突）
 - Public 或 Private 按需选择
 
@@ -16,7 +16,7 @@
 在仓库目录执行：
 
 ```powershell
-cd C:\Users\TPX1\Documents\deepseek-harness\default-workspace\dsh-dashboard-board
+cd C:\Users\TPX1\Documents\deepseek-harness\default-workspace\dsh-bento
 git push -u origin main
 ```
 
@@ -27,7 +27,7 @@ git push -u origin main
 `package.json` 已去掉 `private`、设了 `publishConfig.access = public`，并带 `prepublishOnly` 语法检查。先确认包名没被占用：
 
 ```powershell
-npm view dsh-dashboard-board version
+npm view dsh-bento version
 ```
 
 返回 404 说明可以用；然后：
@@ -37,7 +37,7 @@ npm login
 npm publish
 ```
 
-发布后别人就能用 `dsh plugin --profile <profile> add dsh-dashboard-board` 安装。
+发布后别人就能用 `dsh plugin --profile <profile> add dsh-bento` 安装。
 
 ## 常见问题
 
