@@ -1,7 +1,7 @@
 {
   "name": "dsh-bento",
   "version": "1.1.0",
-  "description": "DSH Web GUI dashboard panel: live usage and status cards, a pomodoro timer and a scratch note. · DSH 便当盒：运行状态、用量概览、番茄钟与便签，一屏看完",
+  "description": "A bento panel for the DeepSeek Harness Web GUI: live usage and status cards, a pomodoro timer and a scratch note, on one screen.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -36,7 +36,9 @@
     "cordis.patch.yml",
     "locale",
     "icon.svg",
-    "docs/DETAIL.md"
+    "docs/DETAIL.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "check": "node --check client.js && node --check index.js",
