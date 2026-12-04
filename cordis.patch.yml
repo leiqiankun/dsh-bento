@@ -1,0 +1,5 @@
+# Dashboard bundle patch: inserts one row that mounts the package.
+# The host half is empty; the browser half registers the sidebar row and page.
+- insert:
+    - id: dsh-dashboard
+      name: 'dsh-dashboard-board'
