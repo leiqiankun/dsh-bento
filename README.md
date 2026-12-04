@@ -6,11 +6,19 @@
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1-4c6ef5.svg)](#compatibility)
 [![platform](https://img.shields.io/badge/platform-web-4c6ef5.svg)](#)
 
-A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current DSH runtime status, usage figures and a focus timer on one page — see how much you spent today and which model you are on, then start a pomodoro and get to work.
+A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current DSH runtime status, usage figures, a to-do list and a focus timer on one page — see how much you spent today and which model you are on, write down what is next, then start a pomodoro and get to work.
 
 ![dsh-bento](docs/preview.png)
 
 ## Features
+
+### To-do
+
+- One input line: type, press <kbd>Enter</kbd>, done. Press <kbd>Esc</kbd> to clear the box.
+- Tick a task off with its circle; completed tasks stay until you clear them.
+- Hover a task to reveal the delete button — it stays out of the way otherwise.
+- The header shows how many tasks are still open, and an empty state explains what to do when the list is fresh.
+- Stored in `localStorage`, so it survives a refresh and a restart.
 
 ### DSH status
 
@@ -25,6 +33,7 @@ A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current 
 
 - Refreshes every 60 seconds; a failing endpoint shows "unavailable" instead of going blank.
 - Every request is same-origin and read-only — a failure just degrades the card, it never blocks the panel from opening.
+- Dates and figures follow the interface language, so `177.4万` becomes `1.77M` in English.
 
 ### Pomodoro
 
@@ -36,6 +45,12 @@ A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current 
 ### Notes
 
 - Autosaves to the local browser, with a character count and one-click clear.
+
+### Language
+
+- The panel follows your system language: on first load it picks one of **Chinese / English / Japanese** from `navigator.languages`, and falls back to English.
+- It also honours the DSH host locale when one is configured, and switches live — no reload needed.
+- Dates, numbers (`万` / `億` vs. `K` / `M`) and every label are translated, not just the headings.
 
 ### Appearance
 
@@ -71,7 +86,7 @@ The host has to be restarted afterwards: for the CLI, start `dsh web` again; on 
 The plugin does exactly two things:
 
 1. Sends read-only requests to same-origin endpoints: `/api/dsh-usage/overview`, `/api/skin-center/v2/active`.
-2. Stores two local preferences in the browser's `localStorage`: `dsh-bento:pomodoro`, `dsh-bento:note` (data under the older `dsh-dashboard:*` keys is read in automatically on first load).
+2. Stores three local preferences in the browser's `localStorage`: `dsh-bento:todos`, `dsh-bento:pomodoro`, `dsh-bento:note` (data under the older `dsh-dashboard:*` keys is read in automatically on first load).
 
 No telemetry, no external network requests, no credentials read, nothing written to the DSH home directory.
 

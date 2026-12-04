@@ -6,11 +6,19 @@
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1-4c6ef5.svg)](#兼容性)
 [![platform](https://img.shields.io/badge/platform-web-4c6ef5.svg)](#)
 
-DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运行状态、用量数据和专注工具放进同一个页面 —— 一眼看到今天花了多少、用的是哪个模型，然后开一个番茄钟干活。
+DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运行状态、用量数据、待办和专注工具放进同一个页面 —— 一眼看到今天花了多少、用的是哪个模型，把接下来要做的事记下来，然后开一个番茄钟干活。
 
 ![便当盒](docs/preview.png)
 
 ## 功能
+
+### 待办
+
+- 一行输入：写下、回车，就成了；`Esc` 清空输入框。
+- 点左边的圆圈标记完成，完成项留在列表里，随时可以清空。
+- 删除按钮只在悬停时出现，平时不打扰。
+- 卡片头部显示还有几项没做完；列表为空时给一句引导，而不是一片空白。
+- 存在 `localStorage` 里，刷新和重启都不会丢。
 
 ### DSH 状态
 
@@ -25,6 +33,7 @@ DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运
 
 - 60 秒自动刷新，接口不可用时显示「不可用」而不是空白。
 - 所有接口都是同源只读请求，失败只是降级，不影响面板打开。
+- 日期与数字跟随界面语言：英文下 `177.4万` 会显示成 `1.77M`。
 
 ### 番茄钟
 
@@ -36,6 +45,12 @@ DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运
 ### 便签
 
 - 自动保存到本机浏览器，带字数统计和一键清空。
+
+### 语言
+
+- 界面跟随系统语言：首次加载时从 `navigator.languages` 里选 **中文 / English / 日本語**，都没有就用英文。
+- 如果 DSH 宿主配置了语言，优先跟随宿主，并且切换即时生效，不用刷新。
+- 翻译覆盖到日期、数字单位（`万`/`億` 还是 `K`/`M`）和每一处文案，不只是标题。
 
 ### 外观
 
@@ -71,7 +86,7 @@ dsh plugin --profile <profile> add dsh-bento
 插件只做两件事：
 
 1. 对同源接口发只读请求：`/api/dsh-usage/overview`、`/api/skin-center/v2/active`。
-2. 在浏览器 `localStorage` 里保存两项本地偏好：`dsh-bento:pomodoro`、`dsh-bento:note`（旧版 `dsh-dashboard:*` 里的数据会在首次加载时自动读入）。
+2. 在浏览器 `localStorage` 里保存三项本地偏好：`dsh-bento:todos`、`dsh-bento:pomodoro`、`dsh-bento:note`（旧版 `dsh-dashboard:*` 里的数据会在首次加载时自动读入）。
 
 没有遥测、没有外部网络请求、不读凭据、不落盘到 DSH Home。
 

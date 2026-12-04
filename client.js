@@ -3,17 +3,272 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const h = React.createElement;
-    const { useState, useEffect, useRef, useCallback } = React;
+    const { useState, useEffect, useRef, useCallback, useContext, createContext } = React;
 
     const PANEL_ID = 'dsh-bento';
     const PANEL_ORDER = 30;
     const STORE_POMO = 'dsh-bento:pomodoro';
     const STORE_NOTE = 'dsh-bento:note';
+    const STORE_TODO = 'dsh-bento:todos';
     /* Keys used before the rename; read-only fallbacks so existing state survives. */
     const LEGACY_POMO = 'dsh-dashboard:pomodoro';
     const LEGACY_NOTE = 'dsh-dashboard:note';
     const FOCUS_SECONDS = 25 * 60;
     const BREAK_SECONDS = 5 * 60;
+
+    /* ------------------------------------------------------------------ */
+    /* dictionaries                                                        */
+    /* ------------------------------------------------------------------ */
+    const DICT = {
+      zh: {
+        'panel.name': '便当盒',
+        'head.sub': 'DSH 运行状态 · {date}',
+        'head.live': '运行中',
+        'stat.tokens': '今日 Tokens',
+        'stat.tokens.hint': '输入 {input} · 输出 {output}',
+        'stat.cost': '今日花费',
+        'stat.cost.hint': '{calls} 次调用',
+        'stat.cache': '缓存命中',
+        'stat.cache.hint': '读取自 prompt cache',
+        'stat.balance': '账户余额',
+        'stat.balance.hint': 'DeepSeek 账户',
+        'stat.waiting': '等待用量数据',
+        'stat.usageDown': '用量接口不可用',
+        'todo.title': '待办',
+        'todo.count': '{n} 项未完成',
+        'todo.empty': '还没有待办，在下面输入',
+        'todo.placeholder': '加一条，回车确认',
+        'todo.add': '添加',
+        'todo.remove': '删除',
+        'pomo.title': '番茄钟',
+        'pomo.done': '已完成 {n} 轮',
+        'pomo.focus': '专注',
+        'pomo.focusRunning': '专注中',
+        'pomo.break': '休息',
+        'pomo.breakRunning': '休息中',
+        'pomo.start': '开始',
+        'pomo.pause': '暂停',
+        'pomo.reset': '重置',
+        'pomo.skip': '跳过',
+        'pomo.flashFocus': '专注完成，休息 5 分钟吧',
+        'pomo.flashBreak': '休息结束，继续下一轮',
+        'note.title': '便签',
+        'note.clear': '清空',
+        'note.placeholder': '随手记点什么，自动保存在本机…',
+        'note.stored': '仅保存在这台机器的浏览器里',
+        'note.chars': '{n} 字',
+        'chart.title': '近 7 天花费',
+        'chart.refresh': '刷新',
+        'chart.loading': '正在读取用量…',
+        'chart.error': '读取失败：{message}',
+        'status.title': '系统状态',
+        'status.ok': '正常',
+        'status.model': '当前模型',
+        'status.provider': '供应商',
+        'status.skin': '当前皮肤',
+        'status.skinDefault': '默认',
+        'status.api': '用量接口',
+        'status.apiDown': '不可用',
+        'status.apiConnecting': '连接中',
+        'status.apiOk': '正常 · {time}',
+        'status.date': '会话日期',
+      },
+      en: {
+        'panel.name': 'Bento',
+        'head.sub': 'DSH status · {date}',
+        'head.live': 'Running',
+        'stat.tokens': 'Tokens today',
+        'stat.tokens.hint': 'in {input} · out {output}',
+        'stat.cost': 'Spend today',
+        'stat.cost.hint': '{calls} calls',
+        'stat.cache': 'Cache hits',
+        'stat.cache.hint': 'read from prompt cache',
+        'stat.balance': 'Balance',
+        'stat.balance.hint': 'DeepSeek account',
+        'stat.waiting': 'waiting for usage data',
+        'stat.usageDown': 'usage API unavailable',
+        'todo.title': 'To-do',
+        'todo.count': '{n} open',
+        'todo.empty': 'Nothing yet — add one below',
+        'todo.placeholder': 'Add a task, press Enter',
+        'todo.add': 'Add',
+        'todo.remove': 'Remove',
+        'pomo.title': 'Focus timer',
+        'pomo.done': '{n} done',
+        'pomo.focus': 'Focus',
+        'pomo.focusRunning': 'Focusing',
+        'pomo.break': 'Break',
+        'pomo.breakRunning': 'On a break',
+        'pomo.start': 'Start',
+        'pomo.pause': 'Pause',
+        'pomo.reset': 'Reset',
+        'pomo.skip': 'Skip',
+        'pomo.flashFocus': 'Focus done — take five',
+        'pomo.flashBreak': 'Break over — back to it',
+        'note.title': 'Scratchpad',
+        'note.clear': 'Clear',
+        'note.placeholder': 'Jot something down — saved on this machine…',
+        'note.stored': 'stored in this browser only',
+        'note.chars': '{n} chars',
+        'chart.title': 'Spend, last 7 days',
+        'chart.refresh': 'Refresh',
+        'chart.loading': 'reading usage…',
+        'chart.error': 'Failed: {message}',
+        'status.title': 'System',
+        'status.ok': 'OK',
+        'status.model': 'Model',
+        'status.provider': 'Provider',
+        'status.skin': 'Skin',
+        'status.skinDefault': 'default',
+        'status.api': 'Usage API',
+        'status.apiDown': 'unavailable',
+        'status.apiConnecting': 'connecting',
+        'status.apiOk': 'OK · {time}',
+        'status.date': 'Date',
+      },
+      ja: {
+        'panel.name': 'ベントー',
+        'head.sub': 'DSH ステータス · {date}',
+        'head.live': '稼働中',
+        'stat.tokens': '本日の Tokens',
+        'stat.tokens.hint': '入力 {input} · 出力 {output}',
+        'stat.cost': '本日の費用',
+        'stat.cost.hint': '{calls} 回の呼び出し',
+        'stat.cache': 'キャッシュヒット',
+        'stat.cache.hint': 'prompt cache から読み取り',
+        'stat.balance': '残高',
+        'stat.balance.hint': 'DeepSeek アカウント',
+        'stat.waiting': '使用量データを待機中',
+        'stat.usageDown': '使用量 API を利用できません',
+        'todo.title': 'やること',
+        'todo.count': '未完了 {n} 件',
+        'todo.empty': 'まだありません。下から追加してください',
+        'todo.placeholder': '追加して Enter',
+        'todo.add': '追加',
+        'todo.remove': '削除',
+        'pomo.title': 'ポモドーロ',
+        'pomo.done': '{n} 回完了',
+        'pomo.focus': '集中',
+        'pomo.focusRunning': '集中中',
+        'pomo.break': '休憩',
+        'pomo.breakRunning': '休憩中',
+        'pomo.start': '開始',
+        'pomo.pause': '一時停止',
+        'pomo.reset': 'リセット',
+        'pomo.skip': 'スキップ',
+        'pomo.flashFocus': '集中完了。5 分休憩しましょう',
+        'pomo.flashBreak': '休憩終了。次のラウンドへ',
+        'note.title': 'メモ',
+        'note.clear': '消去',
+        'note.placeholder': 'メモをどうぞ。この端末に自動保存されます…',
+        'note.stored': 'このブラウザにのみ保存されます',
+        'note.chars': '{n} 文字',
+        'chart.title': '直近 7 日の費用',
+        'chart.refresh': '更新',
+        'chart.loading': '使用量を読み込み中…',
+        'chart.error': '読み込み失敗：{message}',
+        'status.title': 'システム',
+        'status.ok': '正常',
+        'status.model': 'モデル',
+        'status.provider': 'プロバイダー',
+        'status.skin': 'スキン',
+        'status.skinDefault': 'デフォルト',
+        'status.api': '使用量 API',
+        'status.apiDown': '利用不可',
+        'status.apiConnecting': '接続中',
+        'status.apiOk': '正常 · {time}',
+        'status.date': '日付',
+      },
+    };
+
+    let pluginCtx = null;
+
+    function localeRuntime() {
+      if (!pluginCtx || typeof pluginCtx.get !== 'function') return null;
+      try {
+        return pluginCtx.get('locale') || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /* System language first (via the host locale service, which itself starts
+       from navigator.languages), falling back to a plain browser read. */
+    function detectLang() {
+      const runtime = localeRuntime();
+      if (runtime && typeof runtime.getSnapshot === 'function') {
+        try {
+          const snapshot = runtime.getSnapshot();
+          if (snapshot && typeof snapshot.active === 'string' && snapshot.active) return snapshot.active;
+        } catch (_) {
+          /* fall through to the browser */
+        }
+      }
+      try {
+        const list = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || [];
+        for (const tag of list) {
+          if (!tag) continue;
+          const lower = String(tag).toLowerCase();
+          const primary = lower.split('-')[0];
+          if (DICT[lower]) return lower;
+          if (DICT[primary]) return primary;
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      return 'en';
+    }
+
+    function makeT(lang) {
+      const tag = String(lang || 'en').toLowerCase();
+      const primary = tag.split('-')[0];
+      const table = DICT[tag] || DICT[primary] || DICT.en;
+      return function t(key, params) {
+        let text = table[key];
+        if (text === undefined) text = DICT.en[key];
+        if (text === undefined) return key;
+        if (params) {
+          for (const name of Object.keys(params)) {
+            text = text.split('{' + name + '}').join(String(params[name]));
+          }
+        }
+        return text;
+      };
+    }
+
+    const LangContext = createContext('en');
+
+    function useT() {
+      return makeT(useContext(LangContext));
+    }
+
+    function useLang() {
+      const [lang, setLang] = useState(detectLang);
+      useEffect(function () {
+        let off = null;
+        const runtime = localeRuntime();
+        if (runtime && typeof runtime.subscribe === 'function') {
+          try {
+            off = runtime.subscribe(function () { setLang(detectLang()); });
+          } catch (_) {
+            off = null;
+          }
+        }
+        /* The service may arrive after this mount, or the host may never ship
+           one: re-check on a slow tick so the board still follows the browser. */
+        const id = setInterval(function () {
+          setLang(function (previous) {
+            const next = detectLang();
+            return next === previous ? previous : next;
+          });
+        }, 2000);
+        return function () {
+          if (typeof off === 'function') off();
+          clearInterval(id);
+        };
+      }, []);
+      return lang;
+    }
 
     const CSS = [
       '.dshb_root{height:100%;box-sizing:border-box;overflow:auto;padding:26px 30px 44px;font-family:inherit;color:var(--dsw-alias-label-primary,#141413);-webkit-font-smoothing:antialiased}',
@@ -38,6 +293,7 @@ window.__ModuleLoader__.load({
       '.dshb_cardSub{font-size:11.5px;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
       '.dshb_ghost{appearance:none;font:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary,#6b6b66);background:transparent;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);border-radius:999px;padding:4px 11px;cursor:pointer}',
       '.dshb_ghost:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}',
+      '.dshb_rule{height:1px;background:var(--dsw-alias-border-l2,#e6e4dd);margin:-3px 0 -2px}',
       '.dshb_pomo{display:flex;flex-direction:column;align-items:center;gap:13px;padding:4px 0 2px}',
       '.dshb_ring{position:relative;width:190px;height:190px}',
       '.dshb_ringLabel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}',
@@ -65,6 +321,25 @@ window.__ModuleLoader__.load({
       '.dshb_note:focus{border-color:var(--dsw-alias-brand-primary,#2f6fed)}',
       '.dshb_noteFoot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
       '.dshb_muted{font-size:12px;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
+      '.dshb_todoEmpty{border:1px dashed var(--dsw-alias-border-l1,#cfcdc4);border-radius:12px;padding:26px 16px;text-align:center;font-size:12.5px;color:var(--dsw-alias-brand-primary,#2f6fed);background:transparent}',
+      '.dshb_todoList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}',
+      '.dshb_todoItem{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--dsw-alias-border-l2,#eeece6)}',
+      '.dshb_todoItem:last-child{border-bottom:0}',
+      '.dshb_todoMark{appearance:none;flex:none;width:17px;height:17px;margin:1px 0 0;padding:0;border-radius:50%;border:1.5px solid var(--dsw-alias-border-l1,#cfcdc4);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s}',
+      '.dshb_todoMark:hover{border-color:var(--dsw-alias-brand-primary,#2f6fed)}',
+      '.dshb_todoMarkOn{background:var(--dsw-alias-brand-primary,#2f6fed);border-color:var(--dsw-alias-brand-primary,#2f6fed);color:#fff}',
+      '.dshb_todoText{flex:1;min-width:0;font-size:12.5px;line-height:1.55;word-break:break-word;white-space:pre-wrap}',
+      '.dshb_todoTextDone{text-decoration:line-through;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
+      '.dshb_todoDel{appearance:none;flex:none;font:inherit;font-size:14px;line-height:1;color:var(--dsw-alias-label-tertiary,#8f8f88);background:transparent;border:0;border-radius:6px;padding:2px 5px;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}',
+      '.dshb_todoItem:hover .dshb_todoDel,.dshb_todoDel:focus-visible{opacity:1}',
+      '.dshb_todoDel:hover{color:var(--dsw-alias-label-primary,#141413)}',
+      '.dshb_todoFoot{display:flex;align-items:center;gap:8px}',
+      '.dshb_todoInput{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:12.5px;color:inherit;background:var(--dsw-alias-bg-layer-2,#f7f6f2);border:1px solid transparent;border-radius:11px;padding:9px 12px;outline:none}',
+      '.dshb_todoInput::placeholder{color:var(--dsw-alias-label-tertiary,#8f8f88)}',
+      '.dshb_todoInput:focus{border-color:var(--dsw-alias-brand-primary,#2f6fed);background:var(--dsw-alias-bg-layer-3,#fff)}',
+      '.dshb_todoAdd{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff);transition:filter .15s}',
+      '.dshb_todoAdd:hover{filter:brightness(1.25)}',
+      '.dshb_todoAdd:disabled{opacity:.35;cursor:default;filter:none}',
     ].join('\n');
 
     /* ------------------------------------------------------------------ */
@@ -88,9 +363,25 @@ window.__ModuleLoader__.load({
     function pad(n) {
       return n < 10 ? '0' + n : String(n);
     }
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+    /* BCP 47 tag for Intl, given a host locale id. */
+    const INTL_TAG = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP' };
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-    function formatDate(d) {
-      return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + WEEKDAYS[d.getDay()];
+
+    function formatDate(d, lang) {
+      const id = String(lang || 'en').toLowerCase().split('-')[0];
+      if (id === 'zh') {
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + WEEKDAYS[d.getDay()];
+      }
+      try {
+        return new Intl.DateTimeFormat(INTL_TAG[id] || lang || 'en', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        }).format(d);
+      } catch (_) {
+        return d.toDateString();
+      }
     }
     function formatClock(d) {
       return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
@@ -99,10 +390,17 @@ window.__ModuleLoader__.load({
       const s = Math.max(0, Math.round(seconds));
       return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
     }
-    function formatTokens(n) {
+    function formatTokens(n, lang) {
       if (n === null || n === undefined || Number.isNaN(n)) return '—';
-      if (n >= 1e8) return (n / 1e8).toFixed(2) + '亿';
-      if (n >= 1e4) return (n / 1e4).toFixed(1) + '万';
+      const id = String(lang || 'en').toLowerCase().split('-')[0];
+      if (id === 'zh') {
+        if (n >= 1e8) return (n / 1e8).toFixed(2) + '亿';
+        if (n >= 1e4) return (n / 1e4).toFixed(1) + '万';
+        return String(n);
+      }
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
       return String(n);
     }
     function formatMoney(n) {
@@ -161,6 +459,125 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------------ */
+    /* icons                                                               */
+    /* ------------------------------------------------------------------ */
+    function PlusIcon(props) {
+      const size = (props && props.size) || 16;
+      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' },
+        h('path', { d: 'M8 3.4v9.2M3.4 8h9.2' })
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* todo                                                                */
+    /* ------------------------------------------------------------------ */
+    function normalizeTodos(raw) {
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      for (const item of raw) {
+        if (!item || typeof item !== 'object') continue;
+        const text = typeof item.text === 'string' ? item.text.trim() : '';
+        if (!text) continue;
+        out.push({
+          id: typeof item.id === 'string' && item.id ? item.id : uid(),
+          text: text,
+          done: !!item.done,
+          at: typeof item.at === 'number' ? item.at : Date.now(),
+        });
+      }
+      return out;
+    }
+
+    function Todos() {
+      const t = useT();
+      const [items, setItems] = useState(function () { return normalizeTodos(readJSON(STORE_TODO, [])); });
+      const [draft, setDraft] = useState('');
+      const inputRef = useRef(null);
+
+      useEffect(function () {
+        writeJSON(STORE_TODO, items);
+      }, [items]);
+
+      function add() {
+        const text = draft.trim();
+        if (!text) return;
+        setItems(function (prev) { return [{ id: uid(), text: text, done: false, at: Date.now() }].concat(prev); });
+        setDraft('');
+        if (inputRef.current) inputRef.current.focus();
+      }
+      function toggle(id) {
+        setItems(function (prev) {
+          return prev.map(function (item) {
+            return item.id === id ? { id: item.id, text: item.text, done: !item.done, at: item.at } : item;
+          });
+        });
+      }
+      function remove(id) {
+        setItems(function (prev) { return prev.filter(function (item) { return item.id !== id; }); });
+      }
+
+      const open = items.reduce(function (count, item) { return item.done ? count : count + 1; }, 0);
+      const canAdd = draft.trim().length > 0;
+
+      return h('div', { className: 'dshb_card' },
+        h('div', { className: 'dshb_cardHead' },
+          h('span', { className: 'dshb_cardTitle' }, t('todo.title')),
+          open > 0 ? h('span', { className: 'dshb_count' }, t('todo.count', { n: open })) : null
+        ),
+        h('div', { className: 'dshb_rule' }),
+        items.length === 0
+          ? h('div', { className: 'dshb_todoEmpty' }, t('todo.empty'))
+          : h('ul', { className: 'dshb_todoList' }, items.map(function (item) {
+              return h('li', { className: 'dshb_todoItem', key: item.id },
+                h('button', {
+                  type: 'button',
+                  className: 'dshb_todoMark' + (item.done ? ' dshb_todoMarkOn' : ''),
+                  onClick: function () { toggle(item.id); },
+                  'aria-pressed': item.done,
+                  title: item.text,
+                }, item.done ? h('svg', { viewBox: '0 0 16 16', width: 10, height: 10, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M3 8.4l3.2 3.2L13 5' })) : null),
+                h('span', { className: 'dshb_todoText' + (item.done ? ' dshb_todoTextDone' : '') }, item.text),
+                h('button', {
+                  type: 'button',
+                  className: 'dshb_todoDel',
+                  onClick: function () { remove(item.id); },
+                  'aria-label': t('todo.remove'),
+                  title: t('todo.remove'),
+                }, '×')
+              );
+            })),
+        h('div', { className: 'dshb_todoFoot' },
+          h('input', {
+            ref: inputRef,
+            className: 'dshb_todoInput',
+            type: 'text',
+            value: draft,
+            placeholder: t('todo.placeholder'),
+            'aria-label': t('todo.add'),
+            onChange: function (event) { setDraft(event.target.value); },
+            onKeyDown: function (event) {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                add();
+              } else if (event.key === 'Escape') {
+                setDraft('');
+                event.target.blur();
+              }
+            },
+          }),
+          h('button', {
+            type: 'button',
+            className: 'dshb_todoAdd',
+            onClick: add,
+            disabled: !canAdd,
+            'aria-label': t('todo.add'),
+            title: t('todo.add'),
+          }, h(PlusIcon, { size: 16 }))
+        )
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
     /* pomodoro                                                            */
     /* ------------------------------------------------------------------ */
     function chime() {
@@ -187,6 +604,7 @@ window.__ModuleLoader__.load({
     }
 
     function Pomodoro() {
+      const t = useT();
       const [state, setState] = useState(function () {
         const saved = readJSON(STORE_POMO, readJSON(LEGACY_POMO, null));
         if (saved && typeof saved === 'object') {
@@ -201,7 +619,7 @@ window.__ModuleLoader__.load({
         return { mode: 'focus', running: false, endAt: null, left: FOCUS_SECONDS, done: 0 };
       });
       const [now, setNow] = useState(function () { return Date.now(); });
-      const [flash, setFlash] = useState('');
+      const [flashKey, setFlashKey] = useState('');
       const total = state.mode === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS;
 
       useEffect(function () {
@@ -227,9 +645,9 @@ window.__ModuleLoader__.load({
             done: prev.done + (prev.mode === 'focus' ? 1 : 0),
           };
         });
-        setFlash(state.mode === 'focus' ? '专注完成，休息 5 分钟吧' : '休息结束，继续下一轮');
+        setFlashKey(state.mode === 'focus' ? 'pomo.flashFocus' : 'pomo.flashBreak');
         chime();
-        const id = setTimeout(function () { setFlash(''); }, 6000);
+        const id = setTimeout(function () { setFlashKey(''); }, 6000);
         return function () { clearTimeout(id); };
       }, [left, state.running, state.mode]);
 
@@ -243,14 +661,14 @@ window.__ModuleLoader__.load({
           const base = prev.left > 0 && prev.left < span ? prev.left : span;
           return { mode: prev.mode, running: true, endAt: Date.now() + base * 1000, left: base, done: prev.done };
         });
-        setFlash('');
+        setFlashKey('');
       }
 
       function reset() {
         setState(function (prev) {
           return { mode: prev.mode, running: false, endAt: null, left: prev.mode === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS, done: prev.done };
         });
-        setFlash('');
+        setFlashKey('');
       }
 
       function skip() {
@@ -258,7 +676,7 @@ window.__ModuleLoader__.load({
           const nextMode = prev.mode === 'focus' ? 'break' : 'focus';
           return { mode: nextMode, running: false, endAt: null, left: nextMode === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS, done: prev.done };
         });
-        setFlash('');
+        setFlashKey('');
       }
 
       const progress = total > 0 ? Math.min(1, Math.max(0, left / total)) : 0;
@@ -269,8 +687,8 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dshb_card' },
         h('div', { className: 'dshb_cardHead' },
-          h('span', { className: 'dshb_cardTitle' }, '番茄钟'),
-          h('span', { className: 'dshb_count' }, '已完成 ' + state.done + ' 轮')
+          h('span', { className: 'dshb_cardTitle' }, t('pomo.title')),
+          h('span', { className: 'dshb_count' }, t('pomo.done', { n: state.done }))
         ),
         h('div', { className: 'dshb_pomo' },
           h('div', { className: 'dshb_ring' },
@@ -284,15 +702,17 @@ window.__ModuleLoader__.load({
             ),
             h('div', { className: 'dshb_ringLabel' },
               h('span', { className: 'dshb_time' }, formatMinutes(left)),
-              h('span', { className: 'dshb_modeTag' }, state.mode === 'focus' ? (state.running ? '专注中' : '专注') : (state.running ? '休息中' : '休息'))
+              h('span', { className: 'dshb_modeTag' }, state.mode === 'focus'
+                ? (state.running ? t('pomo.focusRunning') : t('pomo.focus'))
+                : (state.running ? t('pomo.breakRunning') : t('pomo.break')))
             )
           ),
           h('div', { className: 'dshb_actions' },
-            h('button', { type: 'button', className: 'dshb_btn dshb_btnPrimary', onClick: toggle }, state.running ? '暂停' : '开始'),
-            h('button', { type: 'button', className: 'dshb_btn', onClick: reset }, '重置'),
-            h('button', { type: 'button', className: 'dshb_btn', onClick: skip }, '跳过')
+            h('button', { type: 'button', className: 'dshb_btn dshb_btnPrimary', onClick: toggle }, state.running ? t('pomo.pause') : t('pomo.start')),
+            h('button', { type: 'button', className: 'dshb_btn', onClick: reset }, t('pomo.reset')),
+            h('button', { type: 'button', className: 'dshb_btn', onClick: skip }, t('pomo.skip'))
           ),
-          h('div', { className: 'dshb_flash' }, flash)
+          h('div', { className: 'dshb_flash' }, flashKey ? t(flashKey) : '')
         )
       );
     }
@@ -301,6 +721,7 @@ window.__ModuleLoader__.load({
     /* note                                                                */
     /* ------------------------------------------------------------------ */
     function Note() {
+      const t = useT();
       const [text, setText] = useState(function () {
         const saved = readJSON(STORE_NOTE, readJSON(LEGACY_NOTE, null));
         return typeof saved === 'string' ? saved : '';
@@ -311,18 +732,18 @@ window.__ModuleLoader__.load({
       }, [text]);
       return h('div', { className: 'dshb_card' },
         h('div', { className: 'dshb_cardHead' },
-          h('span', { className: 'dshb_cardTitle' }, '便签'),
-          h('button', { type: 'button', className: 'dshb_ghost', onClick: function () { setText(''); } }, '清空')
+          h('span', { className: 'dshb_cardTitle' }, t('note.title')),
+          h('button', { type: 'button', className: 'dshb_ghost', onClick: function () { setText(''); } }, t('note.clear'))
         ),
         h('textarea', {
           className: 'dshb_note',
-          placeholder: '随手记点什么，自动保存在本机…',
+          placeholder: t('note.placeholder'),
           value: text,
           onChange: function (event) { setText(event.target.value); },
         }),
         h('div', { className: 'dshb_noteFoot' },
-          h('span', null, '仅保存在这台机器的浏览器里'),
-          h('span', null, text.length + ' 字')
+          h('span', null, t('note.stored')),
+          h('span', null, t('note.chars', { n: text.length }))
         )
       );
     }
@@ -331,6 +752,8 @@ window.__ModuleLoader__.load({
     /* usage-derived cards                                                 */
     /* ------------------------------------------------------------------ */
     function StatusSection() {
+      const t = useT();
+      const lang = useContext(LangContext);
       const now = useClock();
       const skin = useSkin();
       const usageParts = useUsage();
@@ -359,36 +782,39 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dshb_inner' },
         h('header', { className: 'dshb_head' },
           h('div', null,
-            h('h1', { className: 'dshb_title' }, '便当盒'),
-            h('p', { className: 'dshb_sub' }, 'DSH 运行状态 · ' + formatDate(now))
+            h('h1', { className: 'dshb_title' }, t('panel.name')),
+            h('p', { className: 'dshb_sub' }, t('head.sub', { date: formatDate(now, lang) }))
           ),
           h('div', { className: 'dshb_live' },
             h('span', { className: 'dshb_dot' }),
-            h('span', null, '运行中'),
+            h('span', null, t('head.live')),
             h('span', { style: { color: 'var(--dsw-alias-label-tertiary,#8f8f88)' } }, formatClock(now))
           )
         ),
 
         h('section', { className: 'dshb_stats' },
-          stat('今日 Tokens', formatTokens(tokens), totals ? '输入 ' + formatTokens(totals.inputTokens) + ' · 输出 ' + formatTokens(totals.outputTokens) : '等待用量数据'),
-          stat('今日花费', symbol + formatMoney(cost), calls === null || calls === undefined ? '等待用量数据' : calls + ' 次调用'),
-          stat('缓存命中', totals ? formatTokens(totals.cacheReadTokens) + ' tokens' : '—', '读取自 prompt cache'),
-          stat('账户余额', balance === null || balance === undefined ? '—' : symbol + formatMoney(balance), usage.error ? '用量接口不可用' : 'DeepSeek 账户')
+          stat(t('stat.tokens'), formatTokens(tokens, lang), totals
+            ? t('stat.tokens.hint', { input: formatTokens(totals.inputTokens, lang), output: formatTokens(totals.outputTokens, lang) })
+            : t('stat.waiting')),
+          stat(t('stat.cost'), symbol + formatMoney(cost), calls === null || calls === undefined ? t('stat.waiting') : t('stat.cost.hint', { calls: calls })),
+          stat(t('stat.cache'), totals ? formatTokens(totals.cacheReadTokens, lang) + ' tokens' : '—', t('stat.cache.hint')),
+          stat(t('stat.balance'), balance === null || balance === undefined ? '—' : symbol + formatMoney(balance), usage.error ? t('stat.usageDown') : t('stat.balance.hint'))
         ),
 
         h('section', { className: 'dshb_grid' },
           h('div', { className: 'dshb_col' },
+            h(Todos),
             h(Pomodoro),
             h(Note)
           ),
           h('div', { className: 'dshb_col' },
             h('div', { className: 'dshb_card' },
               h('div', { className: 'dshb_cardHead' },
-                h('span', { className: 'dshb_cardTitle' }, '近 7 天花费'),
-                h('button', { type: 'button', className: 'dshb_ghost', onClick: refreshUsage }, '刷新')
+                h('span', { className: 'dshb_cardTitle' }, t('chart.title')),
+                h('button', { type: 'button', className: 'dshb_ghost', onClick: refreshUsage }, t('chart.refresh'))
               ),
               days.length === 0
-                ? h('div', { className: 'dshb_muted' }, usage.error ? '读取失败：' + usage.error : '正在读取用量…')
+                ? h('div', { className: 'dshb_muted' }, usage.error ? t('chart.error', { message: usage.error }) : t('chart.loading'))
                 : h('div', { className: 'dshb_chart' }, days.map(function (day, index) {
                     const value = day && day.totals ? Number(day.totals.cost || 0) : 0;
                     const height = Math.max(3, Math.round((value / maxValue) * 100));
@@ -401,15 +827,17 @@ window.__ModuleLoader__.load({
             ),
             h('div', { className: 'dshb_card' },
               h('div', { className: 'dshb_cardHead' },
-                h('span', { className: 'dshb_cardTitle' }, '系统状态'),
-                h('span', { className: 'dshb_pill' }, '正常')
+                h('span', { className: 'dshb_cardTitle' }, t('status.title')),
+                h('span', { className: 'dshb_pill' }, t('status.ok'))
               ),
               h('div', { className: 'dshb_rows' },
-                row('当前模型', current ? (current.displayName || current.provider) + ' · ' + (current.model || '—') : '—'),
-                row('供应商', current && current.provider ? current.provider : '—'),
-                row('当前皮肤', skin ? skin : '默认'),
-                row('用量接口', usage.error ? '不可用' : (usage.at ? '正常 · ' + formatClock(usage.at) : '连接中')),
-                row('会话日期', formatDate(now))
+                row(t('status.model'), current ? (current.displayName || current.provider) + ' · ' + (current.model || '—') : '—'),
+                row(t('status.provider'), current && current.provider ? current.provider : '—'),
+                row(t('status.skin'), skin ? skin : t('status.skinDefault')),
+                row(t('status.api'), usage.error
+                  ? t('status.apiDown')
+                  : (usage.at ? t('status.apiOk', { time: formatClock(usage.at) }) : t('status.apiConnecting'))),
+                row(t('status.date'), formatDate(now, lang))
               )
             )
           )
@@ -432,9 +860,12 @@ window.__ModuleLoader__.load({
     }
 
     function Page() {
-      return h('div', { className: 'dshb_root' },
-        h('style', { 'data-dsh-bento': '1' }, CSS),
-        h(StatusSection)
+      const lang = useLang();
+      return h(LangContext.Provider, { value: lang },
+        h('div', { className: 'dshb_root' },
+          h('style', { 'data-dsh-bento': '1' }, CSS),
+          h(StatusSection)
+        )
       );
     }
 
@@ -453,6 +884,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
+        pluginCtx = ctx;
         const slots = ctx.slots;
         const disposers = [];
         disposers.push(slots.inject('sidebar.panellist', function () {
@@ -460,13 +892,14 @@ window.__ModuleLoader__.load({
             name: 'sidebar.panellist',
             id: PANEL_ID,
             order: PANEL_ORDER,
-            label: function () { return '便当盒'; },
+            label: function () { return makeT(detectLang())('panel.name'); },
           }, RowIcon);
         }));
         disposers.push(slots.inject('main', function () {
           return slots.register({ name: 'main', key: PANEL_ID }, Page);
         }));
         return function () {
+          pluginCtx = null;
           for (const dispose of disposers.splice(0)) dispose();
         };
       },
