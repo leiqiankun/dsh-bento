@@ -57,6 +57,17 @@ A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current 
 - Uses DSH theme variables only (`--dsw-alias-*`), so light, dark and third-party skins all work.
 - The sidebar icon is hand-drawn SVG and follows the selected state.
 
+### Arrange it your way
+
+Hover any card and two small buttons appear in its top-right corner: a handle to drag it and a cross to put it away.
+
+![Rearranging the board](docs/preview-layout.png)
+
+- Drag a card and drop it anywhere on the grid (a blue line shows where it will land) — the to-do list, the timer, the notes, the chart and the status card can all change places, and the four number cards can be dragged among themselves too.
+- Cards keep their size: the number cards stay narrow, the rest stay wide, so nothing has to reflow into a different shape.
+- Put a card away with the cross and it leaves the board; a small line at the bottom says **1 card hidden** and offers a chip to bring it back.
+- The arrangement is saved in `localStorage`, so it is the same next time you open the panel. The panel title and date stay fixed at the top.
+
 ## Installation
 
 ### 1. From a local directory (development or personal use)
@@ -86,7 +97,7 @@ The host has to be restarted afterwards: for the CLI, start `dsh web` again; on 
 The plugin does exactly two things:
 
 1. Sends read-only requests to same-origin endpoints: `/api/dsh-usage/overview`, `/api/skin-center/v2/active`.
-2. Stores three local preferences in the browser's `localStorage`: `dsh-bento:todos`, `dsh-bento:pomodoro`, `dsh-bento:note` (data under the older `dsh-dashboard:*` keys is read in automatically on first load).
+2. Stores four local preferences in the browser's `localStorage`: `dsh-bento:todos`, `dsh-bento:pomodoro`, `dsh-bento:note`, `dsh-bento:layout` (data under the older `dsh-dashboard:*` keys is read in automatically on first load).
 
 No telemetry, no external network requests, no credentials read, nothing written to the DSH home directory.
 
@@ -111,7 +122,8 @@ No telemetry, no external network requests, no credentials read, nothing written
 ├── icon.svg               # plugin icon
 └── docs/
     ├── DETAIL.md          # plugin detail page document
-    └── preview.png        # screenshot
+    ├── preview.png        # screenshot
+    └── preview-layout.png # screenshot: rearranging the cards
 ```
 
 ## Development

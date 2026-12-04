@@ -57,6 +57,17 @@ DeepSeek Harness（DSH）Web GUI 的「便当盒」面板：把 DSH 当前的运
 - 全部使用 DSH 主题变量（`--dsw-alias-*`），浅色 / 深色 / 第三方皮肤下自动适配。
 - 侧边栏图标是自绘 SVG，随面板选中态变色。
 
+### 自己排版
+
+鼠标移到任意一张卡上，右上角会浮出两个小按钮：一个是拖动把手，一个是移除。
+
+![重新排布卡片](docs/preview-layout.png)
+
+- 拖起来往网格里任一位置放（蓝色细线提示会落在哪），待办、番茄钟、便签、柱状图、系统状态可以随意换位，上面四张数字卡也能互相拖动。
+- 卡片尺寸固定：数字卡保持窄卡，其余保持宽卡，换位置不会变形。
+- 点叉把卡片收起来，看板底部会出现一行「已隐藏 1 张卡片」和一个恢复按钮，点一下就回来。
+- 顺序存在 `localStorage`，下次打开还是你排的样子。面板标题和日期固定在最上面，不参与拖动。
+
 ## 安装
 
 ### 1. 本地目录（开发或自用）
@@ -86,7 +97,7 @@ dsh plugin --profile <profile> add dsh-bento
 插件只做两件事：
 
 1. 对同源接口发只读请求：`/api/dsh-usage/overview`、`/api/skin-center/v2/active`。
-2. 在浏览器 `localStorage` 里保存三项本地偏好：`dsh-bento:todos`、`dsh-bento:pomodoro`、`dsh-bento:note`（旧版 `dsh-dashboard:*` 里的数据会在首次加载时自动读入）。
+2. 在浏览器 `localStorage` 里保存四项本地偏好：`dsh-bento:todos`、`dsh-bento:pomodoro`、`dsh-bento:note`、`dsh-bento:layout`（旧版 `dsh-dashboard:*` 里的数据会在首次加载时自动读入）。
 
 没有遥测、没有外部网络请求、不读凭据、不落盘到 DSH Home。
 
@@ -111,7 +122,8 @@ dsh plugin --profile <profile> add dsh-bento
 ├── icon.svg               # 插件图标
 └── docs/
     ├── DETAIL.md          # 插件详情页文档
-    └── preview.png        # 截图
+    ├── preview.png        # 截图
+    └── preview-layout.png # 截图：重新排布卡片
 ```
 
 ## 开发

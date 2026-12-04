@@ -10,11 +10,17 @@ window.__ModuleLoader__.load({
     const STORE_POMO = 'dsh-bento:pomodoro';
     const STORE_NOTE = 'dsh-bento:note';
     const STORE_TODO = 'dsh-bento:todos';
+    const STORE_LAYOUT = 'dsh-bento:layout';
     /* Keys used before the rename; read-only fallbacks so existing state survives. */
     const LEGACY_POMO = 'dsh-dashboard:pomodoro';
     const LEGACY_NOTE = 'dsh-dashboard:note';
     const FOCUS_SECONDS = 25 * 60;
     const BREAK_SECONDS = 5 * 60;
+
+    /* Card ids, in the order they appear on a fresh install. The four stat
+       cards own one grid column each, the rest span two. */
+    const CARD_ORDER = ['tokens', 'cost', 'cache', 'balance', 'todos', 'pomodoro', 'note', 'chart', 'status'];
+    const CARD_SPAN = { tokens: 1, cost: 1, cache: 1, balance: 1, todos: 2, pomodoro: 2, note: 2, chart: 2, status: 2 };
 
     /* ------------------------------------------------------------------ */
     /* dictionaries                                                        */
@@ -72,6 +78,11 @@ window.__ModuleLoader__.load({
         'status.apiConnecting': '连接中',
         'status.apiOk': '正常 · {time}',
         'status.date': '会话日期',
+        'layout.drag': '拖动这张卡片',
+        'layout.remove': '移除这张卡片',
+        'layout.hidden': '已隐藏 {n} 张卡片',
+        'layout.restore': '恢复',
+        'layout.hint': '悬停卡片左侧可拖动或移除',
       },
       en: {
         'panel.name': 'Bento',
@@ -125,6 +136,11 @@ window.__ModuleLoader__.load({
         'status.apiConnecting': 'connecting',
         'status.apiOk': 'OK · {time}',
         'status.date': 'Date',
+        'layout.drag': 'Drag this card',
+        'layout.remove': 'Remove this card',
+        'layout.hidden': '{n} card(s) hidden',
+        'layout.restore': 'Restore',
+        'layout.hint': 'Hover a card to drag or remove it',
       },
       ja: {
         'panel.name': 'ベントー',
@@ -178,6 +194,11 @@ window.__ModuleLoader__.load({
         'status.apiConnecting': '接続中',
         'status.apiOk': '正常 · {time}',
         'status.date': '日付',
+        'layout.drag': 'このカードをドラッグ',
+        'layout.remove': 'このカードを削除',
+        'layout.hidden': '{n} 枚を非表示中',
+        'layout.restore': '元に戻す',
+        'layout.hint': 'カードにカーソルを置くと移動・削除できます',
       },
     };
 
@@ -278,15 +299,13 @@ window.__ModuleLoader__.load({
       '.dshb_sub{margin:6px 0 0;font-size:12.5px;color:var(--dsw-alias-label-secondary,#6b6b66)}',
       '.dshb_live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dsw-alias-label-secondary,#6b6b66);padding:7px 13px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);font-variant-numeric:tabular-nums}',
       '.dshb_dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}',
-      '.dshb_stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}',
+      '.dshb_board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-flow:row dense;align-items:start}',
+      '@media (max-width:920px){.dshb_board{grid-template-columns:repeat(2,minmax(0,1fr))}}',
       '.dshb_stat{border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}',
       '.dshb_statLabel{font-size:12px;color:var(--dsw-alias-label-secondary,#6b6b66)}',
       '.dshb_statValue{font-size:23px;font-weight:650;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.dshb_statValue small{font-size:12px;font-weight:500;color:var(--dsw-alias-label-tertiary,#8f8f88);margin-left:3px}',
       '.dshb_statHint{font-size:11.5px;color:var(--dsw-alias-label-tertiary,#8f8f88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.dshb_grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:14px;align-items:start}',
-      '@media (max-width:920px){.dshb_grid{grid-template-columns:1fr}}',
-      '.dshb_col{display:flex;flex-direction:column;gap:14px;min-width:0}',
       '.dshb_card{border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:13px;min-width:0}',
       '.dshb_cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px}',
       '.dshb_cardTitle{font-size:13px;font-weight:600;letter-spacing:.2px}',
@@ -294,6 +313,19 @@ window.__ModuleLoader__.load({
       '.dshb_ghost{appearance:none;font:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary,#6b6b66);background:transparent;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);border-radius:999px;padding:4px 11px;cursor:pointer}',
       '.dshb_ghost:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}',
       '.dshb_rule{height:1px;background:var(--dsw-alias-border-l2,#e6e4dd);margin:-3px 0 -2px}',
+      '.dshb_tile{position:relative;min-width:0}',
+      '.dshb_tools{position:absolute;top:-9px;right:9px;display:flex;gap:4px;opacity:0;transition:opacity .12s;z-index:3}',
+      '.dshb_tile:hover .dshb_tools,.dshb_tile:focus-within .dshb_tools{opacity:1}',
+      '.dshb_tool{appearance:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer;font:inherit;font-size:13px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.1)}',
+      '.dshb_tool:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary,#141413)}',
+      '.dshb_toolGrip{cursor:grab}',
+      '.dshb_toolGrip:active{cursor:grabbing}',
+      '.dshb_tileDragging{opacity:.4}',
+      '.dshb_tileOver::before{content:"";position:absolute;left:2px;right:2px;top:-3px;height:3px;border-radius:2px;background:var(--dsw-alias-brand-primary,#2f6fed)}',
+      '.dshb_tileOverAfter::before{top:auto;bottom:-3px}',
+      '.dshb_hidden{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--dsw-alias-label-tertiary,#8f8f88);padding-top:2px}',
+      '.dshb_chip{appearance:none;font:inherit;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:transparent;color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer}',
+      '.dshb_chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary,#141413)}',
       '.dshb_pomo{display:flex;flex-direction:column;align-items:center;gap:13px;padding:4px 0 2px}',
       '.dshb_ring{position:relative;width:190px;height:190px}',
       '.dshb_ringLabel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}',
@@ -366,6 +398,39 @@ window.__ModuleLoader__.load({
     function uid() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
+    /* Card order + which cards the reader has removed. Unknown ids are dropped
+       and missing ones are appended, so a stale layout never hides a new card. */
+    function normalizeLayout(raw) {
+      const order = [];
+      const hidden = [];
+      if (raw && typeof raw === 'object') {
+        if (Array.isArray(raw.order)) {
+          for (const id of raw.order) {
+            if (CARD_ORDER.indexOf(id) >= 0 && order.indexOf(id) < 0) order.push(id);
+          }
+        }
+        if (Array.isArray(raw.hidden)) {
+          for (const id of raw.hidden) {
+            if (CARD_ORDER.indexOf(id) >= 0 && hidden.indexOf(id) < 0) hidden.push(id);
+          }
+        }
+      }
+      for (const id of CARD_ORDER) {
+        if (order.indexOf(id) < 0) order.push(id);
+      }
+      return { order: order, hidden: hidden };
+    }
+    const CARD_LABEL = {
+      tokens: 'stat.tokens',
+      cost: 'stat.cost',
+      cache: 'stat.cache',
+      balance: 'stat.balance',
+      todos: 'todo.title',
+      pomodoro: 'pomo.title',
+      note: 'note.title',
+      chart: 'chart.title',
+      status: 'status.title',
+    };
     /* BCP 47 tag for Intl, given a host locale id. */
     const INTL_TAG = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP' };
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -779,6 +844,126 @@ window.__ModuleLoader__.load({
         return value > max ? value : max;
       }, 0.0001);
 
+      const layoutParts = useState(function () { return normalizeLayout(readJSON(STORE_LAYOUT, null)); });
+      const layout = layoutParts[0];
+      const setLayout = layoutParts[1];
+      const dragParts = useState(null);
+      const dragId = dragParts[0];
+      const setDragId = dragParts[1];
+      const overParts = useState(null);
+      const overId = overParts[0];
+      const setOverId = overParts[1];
+      const afterParts = useState(false);
+      const overAfter = afterParts[0];
+      const setOverAfter = afterParts[1];
+      const armedParts = useState(null);
+      const armed = armedParts[0];
+      const setArmed = armedParts[1];
+
+      useEffect(function () {
+        writeJSON(STORE_LAYOUT, layout);
+      }, [layout]);
+
+      useEffect(function () {
+        if (!armed) return undefined;
+        function disarm() { setArmed(null); }
+        window.addEventListener('mouseup', disarm);
+        window.addEventListener('touchend', disarm);
+        return function () {
+          window.removeEventListener('mouseup', disarm);
+          window.removeEventListener('touchend', disarm);
+        };
+      }, [armed]);
+
+      const hiddenIds = layout.hidden;
+      const visible = layout.order.filter(function (id) { return hiddenIds.indexOf(id) < 0; });
+
+      function moveCard(fromId, toId, after) {
+        if (!fromId || !toId) { setDragId(null); setOverId(null); return; }
+        setLayout(function (prev) {
+          const order = prev.order.filter(function (id) { return id !== fromId; });
+          let at = order.indexOf(toId);
+          if (at < 0) at = order.length;
+          else if (after) at = at + 1;
+          order.splice(at, 0, fromId);
+          return { order: order, hidden: prev.hidden };
+        });
+        setDragId(null);
+        setOverId(null);
+        setArmed(null);
+      }
+      function hideCard(id) {
+        setLayout(function (prev) {
+          if (prev.hidden.indexOf(id) >= 0) return prev;
+          return { order: prev.order, hidden: prev.hidden.concat([id]) };
+        });
+      }
+      function restoreCard(id) {
+        setLayout(function (prev) {
+          return { order: prev.order, hidden: prev.hidden.filter(function (x) { return x !== id; }) };
+        });
+      }
+
+      const NODES = {
+        tokens: h('div', { className: 'dshb_stat' },
+          h('span', { className: 'dshb_statLabel' }, t('stat.tokens')),
+          h('span', { className: 'dshb_statValue' }, formatTokens(tokens, lang)),
+          h('span', { className: 'dshb_statHint' }, totals
+            ? t('stat.tokens.hint', { input: formatTokens(totals.inputTokens, lang), output: formatTokens(totals.outputTokens, lang) })
+            : t('stat.waiting'))
+        ),
+        cost: h('div', { className: 'dshb_stat' },
+          h('span', { className: 'dshb_statLabel' }, t('stat.cost')),
+          h('span', { className: 'dshb_statValue' }, symbol + formatMoney(cost)),
+          h('span', { className: 'dshb_statHint' }, calls === null || calls === undefined ? t('stat.waiting') : t('stat.cost.hint', { calls: calls }))
+        ),
+        cache: h('div', { className: 'dshb_stat' },
+          h('span', { className: 'dshb_statLabel' }, t('stat.cache')),
+          h('span', { className: 'dshb_statValue' }, totals ? formatTokens(totals.cacheReadTokens, lang) + ' tokens' : '—'),
+          h('span', { className: 'dshb_statHint' }, t('stat.cache.hint'))
+        ),
+        balance: h('div', { className: 'dshb_stat' },
+          h('span', { className: 'dshb_statLabel' }, t('stat.balance')),
+          h('span', { className: 'dshb_statValue' }, balance === null || balance === undefined ? '—' : symbol + formatMoney(balance)),
+          h('span', { className: 'dshb_statHint' }, usage.error ? t('stat.usageDown') : t('stat.balance.hint'))
+        ),
+        todos: h(Todos),
+        pomodoro: h(Pomodoro),
+        note: h(Note),
+        chart: h('div', { className: 'dshb_card' },
+          h('div', { className: 'dshb_cardHead' },
+            h('span', { className: 'dshb_cardTitle' }, t('chart.title')),
+            h('button', { type: 'button', className: 'dshb_ghost', onClick: refreshUsage }, t('chart.refresh'))
+          ),
+          days.length === 0
+            ? h('div', { className: 'dshb_muted' }, usage.error ? t('chart.error', { message: usage.error }) : t('chart.loading'))
+            : h('div', { className: 'dshb_chart' }, days.map(function (day, index) {
+                const value = day && day.totals ? Number(day.totals.cost || 0) : 0;
+                const height = Math.max(3, Math.round((value / maxValue) * 100));
+                const isToday = index === days.length - 1;
+                return h('div', { className: 'dshb_barWrap', key: (day && day.date) || index, title: ((day && day.date) || '') + ' · ' + symbol + formatMoney(value) },
+                  h('div', { className: 'dshb_bar' + (isToday ? ' dshb_barToday' : ''), style: { height: height + '%' } }),
+                  h('span', { className: 'dshb_barLabel' }, dayLabel((day && day.date) || ''))
+                );
+              }))
+        ),
+        status: h('div', { className: 'dshb_card' },
+          h('div', { className: 'dshb_cardHead' },
+            h('span', { className: 'dshb_cardTitle' }, t('status.title')),
+            h('span', { className: 'dshb_pill' }, t('status.ok'))
+          ),
+          h('div', { className: 'dshb_rows' },
+            row(t('status.model'), current ? (current.displayName || current.provider) + ' · ' + (current.model || '—') : '—'),
+            row(t('status.provider'), current && current.provider ? current.provider : '—'),
+            row(t('status.skin'), skin ? skin : t('status.skinDefault')),
+            row(t('status.api'), usage.error
+              ? t('status.apiDown')
+              : (usage.at ? t('status.apiOk', { time: formatClock(usage.at) }) : t('status.apiConnecting'))),
+            row(t('status.date'), formatDate(now, lang))
+          )
+        ),
+      };
+
       return h('div', { className: 'dshb_inner' },
         h('header', { className: 'dshb_head' },
           h('div', null,
@@ -792,66 +977,80 @@ window.__ModuleLoader__.load({
           )
         ),
 
-        h('section', { className: 'dshb_stats' },
-          stat(t('stat.tokens'), formatTokens(tokens, lang), totals
-            ? t('stat.tokens.hint', { input: formatTokens(totals.inputTokens, lang), output: formatTokens(totals.outputTokens, lang) })
-            : t('stat.waiting')),
-          stat(t('stat.cost'), symbol + formatMoney(cost), calls === null || calls === undefined ? t('stat.waiting') : t('stat.cost.hint', { calls: calls })),
-          stat(t('stat.cache'), totals ? formatTokens(totals.cacheReadTokens, lang) + ' tokens' : '—', t('stat.cache.hint')),
-          stat(t('stat.balance'), balance === null || balance === undefined ? '—' : symbol + formatMoney(balance), usage.error ? t('stat.usageDown') : t('stat.balance.hint'))
+        h('section', { className: 'dshb_board', title: t('layout.hint') },
+          visible.map(function (id) {
+            const over = overId === id;
+            const cls = ['dshb_tile'];
+            if (dragId === id) cls.push('dshb_tileDragging');
+            if (over) cls.push(overAfter ? 'dshb_tileOverAfter' : 'dshb_tileOver');
+            return h('div', {
+              key: id,
+              className: cls.join(' '),
+              style: { gridColumn: 'span ' + (CARD_SPAN[id] || 1) },
+              draggable: armed === id,
+              onDragStart: function (event) {
+                setDragId(id);
+                try {
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', id);
+                } catch (_) { /* older engines */ }
+              },
+              onDragEnd: function () {
+                setDragId(null); setOverId(null); setArmed(null);
+              },
+              onDragOver: function (event) {
+                if (!dragId || dragId === id) return;
+                event.preventDefault();
+                try { event.dataTransfer.dropEffect = 'move'; } catch (_) { /* ignore */ }
+                const box = event.currentTarget.getBoundingClientRect();
+                setOverId(id);
+                setOverAfter(event.clientY - box.top > box.height / 2);
+              },
+              onDragLeave: function () {
+                setOverId(function (prev) { return prev === id ? null : prev; });
+              },
+              onDrop: function (event) {
+                event.preventDefault();
+                moveCard(dragId, id, overId === id && overAfter);
+              },
+            },
+            h('div', { className: 'dshb_tools' },
+              h('button', {
+                type: 'button',
+                className: 'dshb_tool dshb_toolGrip',
+                onMouseDown: function () { setArmed(id); },
+                onTouchStart: function () { setArmed(id); },
+                'aria-label': t('layout.drag'),
+                title: t('layout.drag'),
+              }, '⠿'),
+              h('button', {
+                type: 'button',
+                className: 'dshb_tool',
+                onClick: function () { hideCard(id); },
+                'aria-label': t('layout.remove'),
+                title: t('layout.remove'),
+              }, '×')
+            ),
+            NODES[id]
+          );
+          })
         ),
 
-        h('section', { className: 'dshb_grid' },
-          h('div', { className: 'dshb_col' },
-            h(Todos),
-            h(Pomodoro),
-            h(Note)
-          ),
-          h('div', { className: 'dshb_col' },
-            h('div', { className: 'dshb_card' },
-              h('div', { className: 'dshb_cardHead' },
-                h('span', { className: 'dshb_cardTitle' }, t('chart.title')),
-                h('button', { type: 'button', className: 'dshb_ghost', onClick: refreshUsage }, t('chart.refresh'))
-              ),
-              days.length === 0
-                ? h('div', { className: 'dshb_muted' }, usage.error ? t('chart.error', { message: usage.error }) : t('chart.loading'))
-                : h('div', { className: 'dshb_chart' }, days.map(function (day, index) {
-                    const value = day && day.totals ? Number(day.totals.cost || 0) : 0;
-                    const height = Math.max(3, Math.round((value / maxValue) * 100));
-                    const isToday = index === days.length - 1;
-                    return h('div', { className: 'dshb_barWrap', key: (day && day.date) || index, title: ((day && day.date) || '') + ' · ' + symbol + formatMoney(value) },
-                      h('div', { className: 'dshb_bar' + (isToday ? ' dshb_barToday' : ''), style: { height: height + '%' } }),
-                      h('span', { className: 'dshb_barLabel' }, dayLabel((day && day.date) || ''))
-                    );
-                  }))
-            ),
-            h('div', { className: 'dshb_card' },
-              h('div', { className: 'dshb_cardHead' },
-                h('span', { className: 'dshb_cardTitle' }, t('status.title')),
-                h('span', { className: 'dshb_pill' }, t('status.ok'))
-              ),
-              h('div', { className: 'dshb_rows' },
-                row(t('status.model'), current ? (current.displayName || current.provider) + ' · ' + (current.model || '—') : '—'),
-                row(t('status.provider'), current && current.provider ? current.provider : '—'),
-                row(t('status.skin'), skin ? skin : t('status.skinDefault')),
-                row(t('status.api'), usage.error
-                  ? t('status.apiDown')
-                  : (usage.at ? t('status.apiOk', { time: formatClock(usage.at) }) : t('status.apiConnecting'))),
-                row(t('status.date'), formatDate(now, lang))
-              )
-            )
-          )
+        hiddenIds.length === 0 ? null : h('div', { className: 'dshb_hidden' },
+          h('span', null, t('layout.hidden', { n: hiddenIds.length })),
+          hiddenIds.map(function (id) {
+            return h('button', {
+              type: 'button',
+              className: 'dshb_chip',
+              key: id,
+              onClick: function () { restoreCard(id); },
+              title: t('layout.restore'),
+            }, '+ ' + t(CARD_LABEL[id]));
+          })
         )
       );
     }
 
-    function stat(label, value, hint) {
-      return h('div', { className: 'dshb_stat' },
-        h('span', { className: 'dshb_statLabel' }, label),
-        h('span', { className: 'dshb_statValue' }, value),
-        h('span', { className: 'dshb_statHint' }, hint)
-      );
-    }
     function row(key, value) {
       return h('div', { className: 'dshb_row' },
         h('span', { className: 'dshb_rowKey' }, key),
