@@ -15,10 +15,13 @@ A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current 
 ### To-do
 
 - One input line: type, press <kbd>Enter</kbd>, done. Press <kbd>Esc</kbd> to clear the box.
+- Pick a quadrant before you type — **A** urgent & important, **B** important not urgent, **C** urgent not important, **D** neither — and the task drops straight into that group.
+- The list is grouped and sorted A → B → C → D, and inside a group in the order you typed them, oldest first.
+- Click the letter badge on a task to cycle its quadrant; the list re-sorts itself.
 - Tick a task off with its circle; completed tasks stay until you clear them.
 - Hover a task to reveal the delete button — it stays out of the way otherwise.
 - The header shows how many tasks are still open, and an empty state explains what to do when the list is fresh.
-- Stored in `localStorage`, so it survives a refresh and a restart.
+- Stored in `localStorage`, so it survives a refresh and a restart. Tasks written before quadrants existed are treated as **A**.
 
 ### DSH status
 

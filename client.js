@@ -46,6 +46,11 @@ window.__ModuleLoader__.load({
         'todo.placeholder': '加一条，回车确认',
         'todo.add': '添加',
         'todo.remove': '删除',
+        'todo.quadLabel': '象限',
+        'todo.quad.A': '重要且紧急',
+        'todo.quad.B': '重要不紧急',
+        'todo.quad.C': '紧急不重要',
+        'todo.quad.D': '不重要不紧急',
         'pomo.title': '番茄钟',
         'pomo.done': '已完成 {n} 轮',
         'pomo.focus': '专注',
@@ -104,6 +109,11 @@ window.__ModuleLoader__.load({
         'todo.placeholder': 'Add a task, press Enter',
         'todo.add': 'Add',
         'todo.remove': 'Remove',
+        'todo.quadLabel': 'Quadrant',
+        'todo.quad.A': 'Urgent & important',
+        'todo.quad.B': 'Important, not urgent',
+        'todo.quad.C': 'Urgent, not important',
+        'todo.quad.D': 'Neither',
         'pomo.title': 'Focus timer',
         'pomo.done': '{n} done',
         'pomo.focus': 'Focus',
@@ -162,6 +172,11 @@ window.__ModuleLoader__.load({
         'todo.placeholder': '追加して Enter',
         'todo.add': '追加',
         'todo.remove': '削除',
+        'todo.quadLabel': '象限',
+        'todo.quad.A': '重要かつ緊急',
+        'todo.quad.B': '重要・緊急でない',
+        'todo.quad.C': '緊急・重要でない',
+        'todo.quad.D': 'どちらでもない',
         'pomo.title': 'ポモドーロ',
         'pomo.done': '{n} 回完了',
         'pomo.focus': '集中',
@@ -372,6 +387,20 @@ window.__ModuleLoader__.load({
       '.dshb_todoAdd{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff);transition:filter .15s}',
       '.dshb_todoAdd:hover{filter:brightness(1.25)}',
       '.dshb_todoAdd:disabled{opacity:.35;cursor:default;filter:none}',
+      '.dshb_quadGroup{list-style:none;margin:10px 0 2px;padding:0;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
+      '.dshb_quadGroup:first-child{margin-top:2px}',
+      '.dshb_quadRow{display:flex;align-items:center;gap:6px;margin:0 0 8px}',
+      '.dshb_quadHint{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-quaternary,#b8b6ad)}',
+      '.dshb_quadChip{appearance:none;font:inherit;font-size:11px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:transparent;color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer;transition:background .12s,border-color .12s,color .12s}',
+      '.dshb_quadChip:hover{border-color:var(--dsw-alias-border-l1,#cfcdc4);color:var(--dsw-alias-label-primary,#141413)}',
+      '.dshb_quadChipOn{background:var(--dsw-alias-button-primary-fill,#141413);border-color:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff)}',
+      '.dshb_quadChipOn:hover{border-color:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff)}',
+      '.dshb_todoQuad{appearance:none;flex:none;font:inherit;font-size:10px;font-weight:700;line-height:1;width:17px;height:17px;margin:1px 0 0;padding:0;border-radius:5px;border:1px solid transparent;cursor:pointer;background:transparent;transition:filter .12s}',
+      '.dshb_todoQuad:hover{filter:brightness(.92)}',
+      '.dshb_qA{color:#c0392b;background:rgba(192,57,43,.1)}',
+      '.dshb_qB{color:#1f7a4d;background:rgba(31,122,77,.1)}',
+      '.dshb_qC{color:#b8770f;background:rgba(184,119,15,.12)}',
+      '.dshb_qD{color:var(--dsw-alias-label-tertiary,#8f8f88);background:rgba(0,0,0,.05)}',
     ].join('\n');
 
     /* ------------------------------------------------------------------ */
@@ -536,6 +565,9 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------------ */
     /* todo                                                                */
     /* ------------------------------------------------------------------ */
+    const QUADS = ['A', 'B', 'C', 'D'];
+    const QUAD_RANK = { A: 0, B: 1, C: 2, D: 3 };
+
     function normalizeTodos(raw) {
       if (!Array.isArray(raw)) return [];
       const out = [];
@@ -548,8 +580,12 @@ window.__ModuleLoader__.load({
           text: text,
           done: !!item.done,
           at: typeof item.at === 'number' ? item.at : Date.now(),
+          q: QUADS.indexOf(item.q) >= 0 ? item.q : 'A',
         });
       }
+      out.sort(function (a, b) {
+        return QUAD_RANK[a.q] - QUAD_RANK[b.q] || a.at - b.at;
+      });
       return out;
     }
 
@@ -557,6 +593,7 @@ window.__ModuleLoader__.load({
       const t = useT();
       const [items, setItems] = useState(function () { return normalizeTodos(readJSON(STORE_TODO, [])); });
       const [draft, setDraft] = useState('');
+      const [quad, setQuad] = useState('A');
       const inputRef = useRef(null);
 
       useEffect(function () {
@@ -566,23 +603,71 @@ window.__ModuleLoader__.load({
       function add() {
         const text = draft.trim();
         if (!text) return;
-        setItems(function (prev) { return [{ id: uid(), text: text, done: false, at: Date.now() }].concat(prev); });
+        setItems(function (prev) {
+          return prev.concat([{ id: uid(), text: text, done: false, at: Date.now(), q: quad }]).sort(function (a, b) {
+            return QUAD_RANK[a.q] - QUAD_RANK[b.q] || a.at - b.at;
+          });
+        });
         setDraft('');
         if (inputRef.current) inputRef.current.focus();
       }
       function toggle(id) {
         setItems(function (prev) {
           return prev.map(function (item) {
-            return item.id === id ? { id: item.id, text: item.text, done: !item.done, at: item.at } : item;
+            return item.id === id ? { id: item.id, text: item.text, done: !item.done, at: item.at, q: item.q } : item;
           });
         });
       }
       function remove(id) {
         setItems(function (prev) { return prev.filter(function (item) { return item.id !== id; }); });
       }
+      function cycleQuad(id) {
+        setItems(function (prev) {
+          return prev.map(function (item) {
+            if (item.id !== id) return item;
+            const next = QUADS[(QUADS.indexOf(item.q) + 1) % QUADS.length];
+            return { id: item.id, text: item.text, done: item.done, at: item.at, q: next };
+          }).sort(function (a, b) {
+            return QUAD_RANK[a.q] - QUAD_RANK[b.q] || a.at - b.at;
+          });
+        });
+      }
 
       const open = items.reduce(function (count, item) { return item.done ? count : count + 1; }, 0);
       const canAdd = draft.trim().length > 0;
+
+      const rows = [];
+      let prevQuad = null;
+      items.forEach(function (item) {
+        if (item.q !== prevQuad) {
+          prevQuad = item.q;
+          rows.push(h('li', { className: 'dshb_quadGroup', key: 'g-' + item.q }, item.q + ' · ' + t('todo.quad.' + item.q)));
+        }
+        rows.push(h('li', { className: 'dshb_todoItem', key: item.id },
+          h('button', {
+            type: 'button',
+            className: 'dshb_todoMark' + (item.done ? ' dshb_todoMarkOn' : ''),
+            onClick: function () { toggle(item.id); },
+            'aria-pressed': item.done,
+            title: item.text,
+          }, item.done ? h('svg', { viewBox: '0 0 16 16', width: 10, height: 10, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M3 8.4l3.2 3.2L13 5' })) : null),
+          h('button', {
+            type: 'button',
+            className: 'dshb_todoQuad dshb_q' + item.q,
+            onClick: function () { cycleQuad(item.id); },
+            'aria-label': t('todo.quad.' + item.q),
+            title: t('todo.quad.' + item.q),
+          }, item.q),
+          h('span', { className: 'dshb_todoText' + (item.done ? ' dshb_todoTextDone' : '') }, item.text),
+          h('button', {
+            type: 'button',
+            className: 'dshb_todoDel',
+            onClick: function () { remove(item.id); },
+            'aria-label': t('todo.remove'),
+            title: t('todo.remove'),
+          }, '×')
+        ));
+      });
 
       return h('div', { className: 'dshb_card' },
         h('div', { className: 'dshb_cardHead' },
@@ -592,25 +677,20 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dshb_rule' }),
         items.length === 0
           ? h('div', { className: 'dshb_todoEmpty' }, t('todo.empty'))
-          : h('ul', { className: 'dshb_todoList' }, items.map(function (item) {
-              return h('li', { className: 'dshb_todoItem', key: item.id },
-                h('button', {
-                  type: 'button',
-                  className: 'dshb_todoMark' + (item.done ? ' dshb_todoMarkOn' : ''),
-                  onClick: function () { toggle(item.id); },
-                  'aria-pressed': item.done,
-                  title: item.text,
-                }, item.done ? h('svg', { viewBox: '0 0 16 16', width: 10, height: 10, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M3 8.4l3.2 3.2L13 5' })) : null),
-                h('span', { className: 'dshb_todoText' + (item.done ? ' dshb_todoTextDone' : '') }, item.text),
-                h('button', {
-                  type: 'button',
-                  className: 'dshb_todoDel',
-                  onClick: function () { remove(item.id); },
-                  'aria-label': t('todo.remove'),
-                  title: t('todo.remove'),
-                }, '×')
-              );
-            })),
+          : h('ul', { className: 'dshb_todoList' }, rows),
+        h('div', { className: 'dshb_quadRow' },
+          h('span', { className: 'dshb_quadHint' }, t('todo.quadLabel')),
+          QUADS.map(function (q) {
+            return h('button', {
+              type: 'button',
+              key: q,
+              className: 'dshb_quadChip' + (q === quad ? ' dshb_quadChipOn' : ''),
+              onClick: function () { setQuad(q); },
+              'aria-pressed': q === quad,
+              title: t('todo.quad.' + q),
+            }, q);
+          })
+        ),
         h('div', { className: 'dshb_todoFoot' },
           h('input', {
             ref: inputRef,
