@@ -50,6 +50,44 @@ npm publish
 
 发布后别人就能用 `dsh plugin --profile <profile> add dsh-bento` 安装。
 
+## 发布到 DSH 插件市场
+
+插件市场（<https://dshmarket.com>）自己不收条目——它读的是精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)，所以「上架」= 在那边提一个 PR，通常一天内生效。本插件已于 2026-12-05 提过：<https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/21263>。
+
+流程：
+
+1. 先在自己仓库里备好三样东西（缺一样会被自动检查打回）：
+   - `package.json` 里有 `dsh.bundle.patch`（不能只写 `dsh.client`），仓库根有 `cordis.patch.yml`。
+   - GitHub topics 里有 `dsh-plugin`。
+   - 仓库年龄 ≥ 1 天。
+2. 商店图标：在仓库里放一张 **GitHub 托管的位图**（png/jpg/webp，方形、约 180px），本仓库是 `assets/icon-180.png`。SVG 和第三方图床一律不收。
+3. 截图（可选但推荐）：在 `package.json` 旁边放 `screenshots.json`，列出 1–8 个相对路径，例如：
+
+```json
+[
+  "docs/preview.png",
+  "docs/preview-layout.png"
+]
+```
+
+以后换截图直接推自己的仓库即可，不用再提 PR。
+4. Fork `awesome-dsh-plugin/awesome-dsh-plugin`，新增**一个**文件 `data/plugins/<你的用户名>__<仓库名>.yml`（本插件是 `leiqiankun__dsh-bento.yml`）：
+
+```yaml
+url: https://github.com/leiqiankun/dsh-bento
+name: leiqiankun/dsh-bento
+category: ui
+description:
+  en: One line, ends with a period.
+  zh: 一行中文。
+icon: https://raw.githubusercontent.com/leiqiankun/dsh-bento/main/assets/icon-180.png
+```
+
+- `category` 只能取这 24 个之一：`agi` `ui` `usage` `theme` `model` `identity` `session` `memory` `tools` `wsl` `browser` `vision` `voice` `docs` `skill` `workflow` `git` `notify` `dev` `security` `remote` `market` `fun`。选得不贴切不会被打回，维护者会直接改。
+- 描述里如果出现**半角冒号加空格**（`: `）必须整体加引号，否则 YAML 会把它当嵌套键解析；中文全角冒号没这个问题。
+- 一个 PR 最多三个条目，只改 yml，**不要手动编辑 README**（那是脚本生成的）。
+5. 提 PR，等 CI 跑完（`dsh.bundle` 检查、仓库年龄、`awesome-lint`、站点构建）。合并后市场次日自动收录。
+
 ## 常见问题
 
 - **`Repository not found`**：仓库还没建，或远端地址拼错。
