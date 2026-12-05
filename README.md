@@ -15,7 +15,9 @@ A "bento box" panel for the DeepSeek Harness (DSH) Web GUI: it puts the current 
 ### To-do
 
 - One input line: type, press <kbd>Enter</kbd>, done. Press <kbd>Esc</kbd> to clear the box.
-- Pick a quadrant before you type — **A** urgent & important, **B** important not urgent, **C** urgent not important, **D** neither — and the task drops straight into that group.
+- A filter row above the list: **All / A / B / C / D**. Click a quadrant to see only those tasks; click **All** to bring everything back.
+- Each quadrant has its own colour — **A** urgent & important, **B** important not urgent, **C** urgent not important, **D** neither — and the group headings wear it.
+- With **All** selected a new task lands in **A**; with a quadrant selected it lands in that one.
 - The list is grouped and sorted A → B → C → D, and inside a group in the order you typed them, oldest first.
 - Click the letter badge on a task to cycle its quadrant; the list re-sorts itself.
 - Tick a task off with its circle; completed tasks stay until you clear them.

@@ -1,7 +1,7 @@
 {
   "name": "dsh-bento",
-  "version": "1.4.0",
-  "description": "A bento panel for the DeepSeek Harness Web GUI: a four-quadrant to-do list, live usage and status cards, a pomodoro timer and a scratch note — every card draggable and removable, in Chinese, English or Japanese.",
+  "version": "1.5.0",
+  "description": "A bento panel for the DeepSeek Harness Web GUI: a four-quadrant to-do list you can filter, live usage and status cards, a pomodoro timer and a scratch note — every card draggable and removable, in Chinese, English or Japanese.",
   "keywords": [
     "dsh",
     "dsh-plugin",

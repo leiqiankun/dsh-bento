@@ -46,11 +46,12 @@ window.__ModuleLoader__.load({
         'todo.placeholder': '加一条，回车确认',
         'todo.add': '添加',
         'todo.remove': '删除',
-        'todo.quadLabel': '象限',
-        'todo.quad.A': '重要且紧急',
-        'todo.quad.B': '重要不紧急',
-        'todo.quad.C': '紧急不重要',
-        'todo.quad.D': '不重要不紧急',
+        'todo.filterAll': '全部',
+        'todo.emptyQuad': '这一类还没有任务',
+        'todo.quad.A': '重要+紧急',
+        'todo.quad.B': '重要+不紧急',
+        'todo.quad.C': '紧急+不重要',
+        'todo.quad.D': '不紧急+不重要',
         'pomo.title': '番茄钟',
         'pomo.done': '已完成 {n} 轮',
         'pomo.focus': '专注',
@@ -109,7 +110,8 @@ window.__ModuleLoader__.load({
         'todo.placeholder': 'Add a task, press Enter',
         'todo.add': 'Add',
         'todo.remove': 'Remove',
-        'todo.quadLabel': 'Quadrant',
+        'todo.filterAll': 'All',
+        'todo.emptyQuad': 'Nothing in this quadrant yet',
         'todo.quad.A': 'Urgent & important',
         'todo.quad.B': 'Important, not urgent',
         'todo.quad.C': 'Urgent, not important',
@@ -172,7 +174,8 @@ window.__ModuleLoader__.load({
         'todo.placeholder': '追加して Enter',
         'todo.add': '追加',
         'todo.remove': '削除',
-        'todo.quadLabel': '象限',
+        'todo.filterAll': 'すべて',
+        'todo.emptyQuad': 'この象限にはまだありません',
         'todo.quad.A': '重要かつ緊急',
         'todo.quad.B': '重要・緊急でない',
         'todo.quad.C': '緊急・重要でない',
@@ -387,20 +390,27 @@ window.__ModuleLoader__.load({
       '.dshb_todoAdd{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff);transition:filter .15s}',
       '.dshb_todoAdd:hover{filter:brightness(1.25)}',
       '.dshb_todoAdd:disabled{opacity:.35;cursor:default;filter:none}',
-      '.dshb_quadGroup{list-style:none;margin:10px 0 2px;padding:0;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,#8f8f88)}',
+      '.dshb_quadRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}',
+      '.dshb_quadGroup{list-style:none;margin:12px 0 2px;padding:0;font-size:11px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:5px}',
       '.dshb_quadGroup:first-child{margin-top:2px}',
-      '.dshb_quadRow{display:flex;align-items:center;gap:6px;margin:0 0 8px}',
-      '.dshb_quadHint{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-quaternary,#b8b6ad)}',
-      '.dshb_quadChip{appearance:none;font:inherit;font-size:11px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:transparent;color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer;transition:background .12s,border-color .12s,color .12s}',
+      '.dshb_quadChip{appearance:none;font:inherit;font-size:11.5px;font-weight:500;line-height:1;padding:6px 11px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:transparent;color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer;transition:background .12s,border-color .12s,color .12s;white-space:nowrap}',
       '.dshb_quadChip:hover{border-color:var(--dsw-alias-border-l1,#cfcdc4);color:var(--dsw-alias-label-primary,#141413)}',
-      '.dshb_quadChipOn{background:var(--dsw-alias-button-primary-fill,#141413);border-color:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff)}',
-      '.dshb_quadChipOn:hover{border-color:var(--dsw-alias-button-primary-fill,#141413);color:var(--dsw-alias-label-primary-foreground,#fff)}',
+      '.dshb_qcA.dshb_quadChipOn{border-color:#e04a3f;background:rgba(224,74,63,.09);color:#c0392b}',
+      '.dshb_qcB.dshb_quadChipOn{border-color:#e08b2f;background:rgba(224,139,47,.1);color:#b8770f}',
+      '.dshb_qcC.dshb_quadChipOn{border-color:#3b82f6;background:rgba(59,130,246,.09);color:#2a6fd6}',
+      '.dshb_qcD.dshb_quadChipOn{border-color:#2f9e5f;background:rgba(47,158,95,.09);color:#268050}',
+      '.dshb_qcAll.dshb_quadChipOn{border-color:#e04a3f;background:rgba(224,74,63,.08);color:#c0392b}',
+      '.dshb_triMark{font-size:9px;line-height:1;transform:translateY(-.5px)}',
+      '.dshb_triA{color:#e04a3f}',
+      '.dshb_triB{color:#e08b2f}',
+      '.dshb_triC{color:#3b82f6}',
+      '.dshb_triD{color:#2f9e5f}',
       '.dshb_todoQuad{appearance:none;flex:none;font:inherit;font-size:10px;font-weight:700;line-height:1;width:17px;height:17px;margin:1px 0 0;padding:0;border-radius:5px;border:1px solid transparent;cursor:pointer;background:transparent;transition:filter .12s}',
       '.dshb_todoQuad:hover{filter:brightness(.92)}',
       '.dshb_qA{color:#c0392b;background:rgba(192,57,43,.1)}',
-      '.dshb_qB{color:#1f7a4d;background:rgba(31,122,77,.1)}',
-      '.dshb_qC{color:#b8770f;background:rgba(184,119,15,.12)}',
-      '.dshb_qD{color:var(--dsw-alias-label-tertiary,#8f8f88);background:rgba(0,0,0,.05)}',
+      '.dshb_qB{color:#b8770f;background:rgba(224,139,47,.14)}',
+      '.dshb_qC{color:#2a6fd6;background:rgba(59,130,246,.1)}',
+      '.dshb_qD{color:#268050;background:rgba(47,158,95,.12)}',
     ].join('\n');
 
     /* ------------------------------------------------------------------ */
@@ -593,18 +603,20 @@ window.__ModuleLoader__.load({
       const t = useT();
       const [items, setItems] = useState(function () { return normalizeTodos(readJSON(STORE_TODO, [])); });
       const [draft, setDraft] = useState('');
-      const [quad, setQuad] = useState('A');
+      const [filter, setFilter] = useState('all');
       const inputRef = useRef(null);
 
       useEffect(function () {
         writeJSON(STORE_TODO, items);
       }, [items]);
 
+      const target = filter === 'all' ? 'A' : filter;
+
       function add() {
         const text = draft.trim();
         if (!text) return;
         setItems(function (prev) {
-          return prev.concat([{ id: uid(), text: text, done: false, at: Date.now(), q: quad }]).sort(function (a, b) {
+          return prev.concat([{ id: uid(), text: text, done: false, at: Date.now(), q: target }]).sort(function (a, b) {
             return QUAD_RANK[a.q] - QUAD_RANK[b.q] || a.at - b.at;
           });
         });
@@ -636,12 +648,17 @@ window.__ModuleLoader__.load({
       const open = items.reduce(function (count, item) { return item.done ? count : count + 1; }, 0);
       const canAdd = draft.trim().length > 0;
 
+      const shown = filter === 'all' ? items : items.filter(function (item) { return item.q === filter; });
+
       const rows = [];
       let prevQuad = null;
-      items.forEach(function (item) {
+      shown.forEach(function (item) {
         if (item.q !== prevQuad) {
           prevQuad = item.q;
-          rows.push(h('li', { className: 'dshb_quadGroup', key: 'g-' + item.q }, item.q + ' · ' + t('todo.quad.' + item.q)));
+          rows.push(h('li', { className: 'dshb_quadGroup dshb_tri' + item.q, key: 'g-' + item.q },
+            h('span', { className: 'dshb_triMark' }, '▼'),
+            h('span', null, item.q + ' ' + t('todo.quad.' + item.q))
+          ));
         }
         rows.push(h('li', { className: 'dshb_todoItem', key: item.id },
           h('button', {
@@ -651,6 +668,7 @@ window.__ModuleLoader__.load({
             'aria-pressed': item.done,
             title: item.text,
           }, item.done ? h('svg', { viewBox: '0 0 16 16', width: 10, height: 10, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M3 8.4l3.2 3.2L13 5' })) : null),
+          h('span', { className: 'dshb_todoText' + (item.done ? ' dshb_todoTextDone' : '') }, item.text),
           h('button', {
             type: 'button',
             className: 'dshb_todoQuad dshb_q' + item.q,
@@ -658,7 +676,6 @@ window.__ModuleLoader__.load({
             'aria-label': t('todo.quad.' + item.q),
             title: t('todo.quad.' + item.q),
           }, item.q),
-          h('span', { className: 'dshb_todoText' + (item.done ? ' dshb_todoTextDone' : '') }, item.text),
           h('button', {
             type: 'button',
             className: 'dshb_todoDel',
@@ -669,28 +686,27 @@ window.__ModuleLoader__.load({
         ));
       });
 
+      const filters = ['all'].concat(QUADS);
+
       return h('div', { className: 'dshb_card' },
         h('div', { className: 'dshb_cardHead' },
           h('span', { className: 'dshb_cardTitle' }, t('todo.title')),
           open > 0 ? h('span', { className: 'dshb_count' }, t('todo.count', { n: open })) : null
         ),
         h('div', { className: 'dshb_rule' }),
-        items.length === 0
-          ? h('div', { className: 'dshb_todoEmpty' }, t('todo.empty'))
+        h('div', { className: 'dshb_quadRow' }, filters.map(function (q) {
+          return h('button', {
+            type: 'button',
+            key: q,
+            className: 'dshb_quadChip dshb_qc' + (q === 'all' ? 'All' : q) + (q === filter ? ' dshb_quadChipOn' : ''),
+            onClick: function () { setFilter(q); },
+            'aria-pressed': q === filter,
+            title: q === 'all' ? t('todo.filterAll') : t('todo.quad.' + q),
+          }, q === 'all' ? t('todo.filterAll') : q + ' ' + t('todo.quad.' + q));
+        })),
+        shown.length === 0
+          ? h('div', { className: 'dshb_todoEmpty' }, items.length === 0 ? t('todo.empty') : t('todo.emptyQuad'))
           : h('ul', { className: 'dshb_todoList' }, rows),
-        h('div', { className: 'dshb_quadRow' },
-          h('span', { className: 'dshb_quadHint' }, t('todo.quadLabel')),
-          QUADS.map(function (q) {
-            return h('button', {
-              type: 'button',
-              key: q,
-              className: 'dshb_quadChip' + (q === quad ? ' dshb_quadChipOn' : ''),
-              onClick: function () { setQuad(q); },
-              'aria-pressed': q === quad,
-              title: t('todo.quad.' + q),
-            }, q);
-          })
-        ),
         h('div', { className: 'dshb_todoFoot' },
           h('input', {
             ref: inputRef,
