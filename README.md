@@ -69,7 +69,7 @@ Hover any card and two small buttons appear in its top-right corner: a handle to
 ![Rearranging the board](docs/preview-layout.png)
 
 - Drag a card and drop it anywhere on the grid (a blue line shows where it will land) — the to-do list, the timer, the notes, the chart and the status card can all change places, and the four number cards can be dragged among themselves too.
-- Cards keep their size: the number cards stay narrow, the rest stay wide, so nothing has to reflow into a different shape.
+- Cards keep their size: the number cards stay narrow, the rest stay wide, so nothing has to reflow into a different shape. Cards that end up sharing a row are stretched to the same height, so the row always has a clean bottom edge.
 - Put a card away with the cross and it leaves the board; a small line at the bottom says **1 card hidden** and offers a chip to bring it back.
 - The arrangement is saved in `localStorage`, so it is the same next time you open the panel. The panel title and date stay fixed at the top.
 

@@ -17,10 +17,30 @@ window.__ModuleLoader__.load({
     const FOCUS_SECONDS = 25 * 60;
     const BREAK_SECONDS = 5 * 60;
 
-    /* Card ids, in the order they appear on a fresh install. The four stat
-       cards own one grid column each, the rest span two. */
-    const CARD_ORDER = ['tokens', 'cost', 'cache', 'balance', 'todos', 'pomodoro', 'note', 'chart', 'status'];
+    /* Card ids, in the order they appear on a fresh install. The four stat cards own
+       one grid column each, the rest span two. Cards that share a row are stretched to
+       the same height, so 待办/番茄钟 and 近 7 天花费/系统状态 line up exactly. */
+    const CARD_ORDER = ['tokens', 'cost', 'cache', 'balance', 'todos', 'pomodoro', 'chart', 'status', 'note'];
+    /* The 1.5.0 default. Recognised once on load so an untouched board picks up the new
+       pairing; a board the reader rearranged is left alone. */
+    const ORDER_V1 = ['tokens', 'cost', 'cache', 'balance', 'todos', 'pomodoro', 'note', 'chart', 'status'];
     const CARD_SPAN = { tokens: 1, cost: 1, cache: 1, balance: 1, todos: 2, pomodoro: 2, note: 2, chart: 2, status: 2 };
+    /* Rows are packed in order. A card that ends up alone in its row grows to full
+       width instead of leaving a hole, which keeps the board free of gaps. */
+    function planSpans(ids) {
+      const spans = {};
+      let col = 0;
+      for (let i = 0; i < ids.length; i += 1) {
+        const id = ids[i];
+        let span = CARD_SPAN[id] || 1;
+        if (span > 4 - col) col = 0;
+        const next = ids[i + 1];
+        if (col === 0 && (!next || (CARD_SPAN[next] || 1) > 4 - span)) span = 4;
+        spans[id] = span;
+        col += span;
+      }
+      return spans;
+    }
 
     /* ------------------------------------------------------------------ */
     /* dictionaries                                                        */
@@ -317,8 +337,8 @@ window.__ModuleLoader__.load({
       '.dshb_sub{margin:6px 0 0;font-size:12.5px;color:var(--dsw-alias-label-secondary,#6b6b66)}',
       '.dshb_live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dsw-alias-label-secondary,#6b6b66);padding:7px 13px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);font-variant-numeric:tabular-nums}',
       '.dshb_dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}',
-      '.dshb_board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-flow:row dense;align-items:start}',
-      '@media (max-width:920px){.dshb_board{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+      '.dshb_board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-flow:row dense;align-items:stretch}',
+      '@media (max-width:920px){.dshb_board{grid-template-columns:repeat(2,minmax(0,1fr))}.dshb_board>.dshb_tile{grid-column:span 2}.dshb_board>.dshb_tileNarrow{grid-column:span 1}}',
       '.dshb_stat{border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}',
       '.dshb_statLabel{font-size:12px;color:var(--dsw-alias-label-secondary,#6b6b66)}',
       '.dshb_statValue{font-size:23px;font-weight:650;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -331,7 +351,8 @@ window.__ModuleLoader__.load({
       '.dshb_ghost{appearance:none;font:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary,#6b6b66);background:transparent;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);border-radius:999px;padding:4px 11px;cursor:pointer}',
       '.dshb_ghost:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}',
       '.dshb_rule{height:1px;background:var(--dsw-alias-border-l2,#e6e4dd);margin:-3px 0 -2px}',
-      '.dshb_tile{position:relative;min-width:0}',
+      '.dshb_tile{position:relative;min-width:0;display:flex;flex-direction:column;grid-column:span var(--dshb-span,1)}',
+      '.dshb_tile>.dshb_card{flex:1 1 auto}',
       '.dshb_tools{position:absolute;top:-9px;right:9px;display:flex;gap:4px;opacity:0;transition:opacity .12s;z-index:3}',
       '.dshb_tile:hover .dshb_tools,.dshb_tile:focus-within .dshb_tools{opacity:1}',
       '.dshb_tool{appearance:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,#e6e4dd);background:var(--dsw-alias-bg-layer-3,#fff);color:var(--dsw-alias-label-secondary,#6b6b66);cursor:pointer;font:inherit;font-size:13px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.1)}',
@@ -456,6 +477,11 @@ window.__ModuleLoader__.load({
       }
       for (const id of CARD_ORDER) {
         if (order.indexOf(id) < 0) order.push(id);
+      }
+      /* A board nobody moved still sits in the 1.5.0 order; lift it to the new default
+         so the matching-height pairs land next to each other. */
+      if (order.length === ORDER_V1.length && order.every(function (id, i) { return id === ORDER_V1[i]; })) {
+        return { order: CARD_ORDER.slice(), hidden: hidden };
       }
       return { order: order, hidden: hidden };
     }
@@ -973,6 +999,7 @@ window.__ModuleLoader__.load({
 
       const hiddenIds = layout.hidden;
       const visible = layout.order.filter(function (id) { return hiddenIds.indexOf(id) < 0; });
+      const spans = planSpans(visible);
 
       function moveCard(fromId, toId, after) {
         if (!fromId || !toId) { setDragId(null); setOverId(null); return; }
@@ -1077,12 +1104,13 @@ window.__ModuleLoader__.load({
           visible.map(function (id) {
             const over = overId === id;
             const cls = ['dshb_tile'];
+            if ((CARD_SPAN[id] || 1) === 1) cls.push('dshb_tileNarrow');
             if (dragId === id) cls.push('dshb_tileDragging');
             if (over) cls.push(overAfter ? 'dshb_tileOverAfter' : 'dshb_tileOver');
             return h('div', {
               key: id,
               className: cls.join(' '),
-              style: { gridColumn: 'span ' + (CARD_SPAN[id] || 1) },
+              style: { '--dshb-span': String(spans[id] || 1) },
               draggable: armed === id,
               onDragStart: function (event) {
                 setDragId(id);
