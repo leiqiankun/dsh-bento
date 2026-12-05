@@ -36,6 +36,7 @@
     "cordis.patch.yml",
     "locale",
     "icon.svg",
+    "screenshots.json",
     "docs/DETAIL.md",
     "README.zh-CN.md",
     "CHANGELOG.md"
